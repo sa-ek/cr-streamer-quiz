@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>CR KR 쪼꼬미 캐치!</title>
+<style>
+  /*
+    Look exploration (own-look):
+    Cute pastel arcade cabinet / strawberry-milk sticker board:
+    warm cream (#FFF7F8) ground, soft coral-pink (#FF5A79) & butter-gold (#F59E0B)
+    accents, rounded 3x3 pop-up holes where the 6 KR streamers pop up.
+  */
+
+  :root {
+    --bg: #FFF7F8;
+    --card: #FFFFFF;
+    --hole: #FFE4E9;
+    --hole-border: #FFC2CE;
+    --pink: #FF4D6D;
+    --pink-dark: #E11D48;
+    --gold: #F59E0B;
+    --mint: #10B981;
+    --text: #2B1E24;
+    --muted: #846A73;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(255, 182, 193, 0.35), transparent 36%),
+      radial-gradient(circle at 88% 18%, rgba(253, 230, 138, 0.35), transparent 38%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .fan-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #FFE4E9;
+    color: var(--pink-dark);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: #FFFFFF;
+    border: 1px solid var(--hole-border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--pink);
+    color: #FFFFFF;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 6vw, 30px);
+    margin: 0 0 2px;
+    color: var(--pink-dark);
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .hud-box {
+    background: var(--card);
+    border: 2px solid var(--hole-border);
+    border-radius: 16px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .hud-k {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .hud-v {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .fever-bar {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .fever-pill {
+    display: none;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF4D6D, #F59E0B);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 14px;
+    animation: pulse 0.55s infinite alternate;
+  }
+
+  .fever-pill.on { display: inline-flex; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  /* Board */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    background: var(--card);
+    border: 3px solid var(--hole-border);
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow: 0 12px 30px rgba(244, 63, 94, 0.12);
+    margin-bottom: 14px;
+  }
+
+  .slot {
+    position: relative;
+    aspect-ratio: 1 / 1.05;
+    border-radius: 18px;
+    background: var(--hole);
+    border: 2px solid var(--hole-border);
+    overflow: hidden;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .slot:active { transform: scale(0.96); }
+
+  .mole {
+    width: 88%;
+    height: 90%;
+    border-radius: 14px 14px 10px 10px;
+    background: #FFFFFF;
+    border: 2px solid #FFB3C1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+    transform: translateY(110%);
+    transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .slot.up .mole {
+    transform: translateY(0%);
+  }
+
+  .slot.gold .mole {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    background: #FFFBEB;
+  }
+
+  .slot.bomb .mole {
+    border-color: #3F3F46;
+    background: #27272A;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+
+  .mole img {
+    width: 100%;
+    height: 76%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .mole-name {
+    font-family: var(--font-display);
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--text);
+    padding: 2px 4px;
+    white-space: nowrap;
+  }
+
+  .bomb-icon {
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  .bomb-txt {
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: #FCA5A5;
+    margin-top: 3px;
+  }
+
+  .pop-fx {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: 17px;
+    pointer-events: none;
+    animation: floatUp 0.55s ease forwards;
+    text-shadow: 0 2px 4px rgba(255,255,255,0.9);
+    z-index: 5;
+  }
+
+  @keyframes floatUp {
+    from { opacity: 1; transform: translate(-50%, 0); }
+    to { opacity: 0; transform: translate(-50%, -24px); }
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .start-btn {
+    width: 100%;
+    min-height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #FF4D6D, #E11D48);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 19px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
+  }
+
+  .start-btn:active { transform: scale(0.98); }
+
+  .result-box {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--hole-border);
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .result-box.show { display: block; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: #FFFBEB;
+    border: 2px solid var(--gold);
+    color: #B45309;
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .result-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin: 4px 0;
+  }
+
+  .result-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .footer-note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">🍓 FAN MADE · KR 스트리머 미니게임</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🍓 CR KR 쪼꼬미 캐치!</h1>
+    <p id="heroSub">뿅뿅 튀어나오는 KR 멤버들을 30초 안에 터치하세요! (💣 폭탄 조심!)</p>
+  </header>
+
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-k" id="kScore">점수</div>
+      <div class="hud-v" id="vScore">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-k" id="kTime">남은 시간</div>
+      <div class="hud-v" id="vTime">30s</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-k" id="kBest">최고 기록</div>
+      <div class="hud-v" id="vBest">0</div>
+    </div>
+  </div>
+
+  <div class="fever-bar">
+    <div class="fever-pill" id="feverPill">🔥 FEVER x2!</div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="grade-badge" id="gradeBadge">RANK S</div>
+    <div class="result-title" id="resultTitle"></div>
+    <p class="result-sub" id="resultSub"></p>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="start-btn" id="startBtn" onclick="startGame()">🎮 게임 시작!</button>
+  </div>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 미니게임이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const STORAGE_BEST = "cr_kr_catch_best_v1";
+const SESSION_LANG = "cr_kr_catch_lang_v1";
+
+const MEMBERS = [
+  { name: "Cpt", img: "imgs/cpt.png" },
+  { name: "Mondo", img: "imgs/mondo.png" },
+  { name: "Ras", img: "imgs/ras.png" },
+  { name: "Selly", img: "imgs/selly.png" },
+  { name: "Zeder", img: "imgs/zeder.png" },
+  { name: "Mainy", img: "imgs/mainy.png" }
+];
+
+const UI = {
+  ko: {
+    fanBadge: "🍓 FAN MADE · KR 스트리머 미니게임",
+    heroTitle: "🍓 CR KR 쪼꼬미 캐치!",
+    heroSub: "뿅뿅 튀어나오는 KR 멤버들을 30초 안에 터치하세요! (💣 폭탄 조심!)",
+    kScore: "점수",
+    kTime: "남은 시간",
+    kBest: "최고 기록",
+    fever: "🔥 FEVER x2!",
+    start: "🎮 게임 시작!",
+    playing: "⚡ 진행 중...",
+    again: "🔄 한 번 더 하기!",
+    bomb: "조심!",
+    footerNote: "팬이 만든 비공식 미니게임이며 Crazy Raccoon 공식 페이지가 아닙니다.",
+    resNew: "🎉 새 최고 기록 달성!",
+    resNormal: "최대 콤보: "
+  },
+  jp: {
+    fanBadge: "🍓 FAN MADE · KR組ミニゲーム",
+    heroTitle: "🍓 CR KR ちょこみキャッチ！",
+    heroSub: "飛び出すKRメンバーを30秒以内にタップ！（💣爆弾に注意！）",
+    kScore: "スコア",
+    kTime: "残り時間",
+    kBest: "ベスト",
+    fever: "🔥 FEVER x2!",
+    start: "🎮 スタート！",
+    playing: "⚡ プレイ中...",
+    again: "🔄 もう一度遊ぶ！",
+    bomb: "注意！",
+    footerNote: "ファンによる非公式ミニゲームであり、Crazy Raccoon公式ではありません。",
+    resNew: "🎉 ベストスコア更新！",
+    resNormal: "最大コンボ: "
+  }
+};
+
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+let bestScore = Number(localStorage.getItem(STORAGE_BEST) || "0");
+let score = 0;
+let timeLeft = 30;
+let combo = 0;
+let maxCombo = 0;
+let running = false;
+let timerId = null;
+let spawnId = null;
+let slotsState = Array.from({ length: 9 }, () => ({ active: false, type: "normal", hideTimer: null }));
+
+function buildBoard() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "slot";
+    btn.id = `slot-${i}`;
+    btn.innerHTML = `<div class="mole" id="mole-${i}"></div>`;
+    btn.addEventListener("pointerdown", () => hitSlot(i));
+    board.appendChild(btn);
+  }
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("kScore").textContent = t.kScore;
+  document.getElementById("kTime").textContent = t.kTime;
+  document.getElementById("kBest").textContent = t.kBest;
+  document.getElementById("feverPill").textContent = t.fever;
+  document.getElementById("footerNote").textContent = t.footerNote;
+  if (!running) {
+    document.getElementById("startBtn").textContent = document.getElementById("resultBox").classList.contains("show") ? t.again : t.start;
+  }
+}
+
+function showFx(idx, text, color) {
+  const slot = document.getElementById(`slot-${idx}`);
+  const fx = document.createElement("div");
+  fx.className = "pop-fx";
+  fx.style.color = color;
+  fx.textContent = text;
+  slot.appendChild(fx);
+  setTimeout(() => fx.remove(), 550);
+}
+
+function clearSlot(idx) {
+  const st = slotsState[idx];
+  if (st.hideTimer) clearTimeout(st.hideTimer);
+  st.active = false;
+  st.hideTimer = null;
+  const el = document.getElementById(`slot-${idx}`);
+  el.classList.remove("up", "gold", "bomb");
+}
+
+function spawnOne() {
+  if (!running) return;
+  const free = [];
+  for (let i = 0; i < 9; i++) {
+    if (!slotsState[i].active) free.push(i);
+  }
+  if (free.length === 0) return;
+
+  const idx = free[Math.floor(Math.random() * free.length)];
+  const r = Math.random();
+  let type = "normal";
+  if (r < 0.14) type = "bomb";
+  else if (r < 0.28) type = "gold";
+
+  const slotEl = document.getElementById(`slot-${idx}`);
+  const moleEl = document.getElementById(`mole-${idx}`);
+
+  slotEl.classList.remove("gold", "bomb");
+  if (type === "bomb") {
+    slotEl.classList.add("bomb");
+    moleEl.innerHTML = `<div class="bomb-icon">💣</div><div class="bomb-txt">${UI[currentLang].bomb}</div>`;
+  } else {
+    if (type === "gold") slotEl.classList.add("gold");
+    const m = MEMBERS[Math.floor(Math.random() * MEMBERS.length)];
+    moleEl.innerHTML = `<img src="${m.img}" alt="${m.name}"><div class="mole-name">${type === "gold" ? "✨ " : ""}${m.name}</div>`;
+  }
+
+  slotsState[idx].active = true;
+  slotsState[idx].type = type;
+  slotEl.classList.add("up");
+
+  const stayMs = timeLeft <= 10 ? 760 : 980;
+  slotsState[idx].hideTimer = setTimeout(() => {
+    clearSlot(idx);
+  }, stayMs);
+}
+
+function hitSlot(idx) {
+  if (!running) return;
+  const st = slotsState[idx];
+  if (!st.active) return;
+
+  const type = st.type;
+  clearSlot(idx);
+
+  if (type === "bomb") {
+    score = Math.max(0, score - 200);
+    combo = 0;
+    showFx(idx, "💥 -200", "#E11D48");
+  } else {
+    combo += 1;
+    if (combo > maxCombo) maxCombo = combo;
+    const feverMul = combo >= 5 ? 2 : 1;
+    const base = type === "gold" ? 300 : 100;
+    const pts = base * feverMul;
+    score += pts;
+    showFx(idx, `${type === "gold" ? "✨" : "❤️"} +${pts}`, type === "gold" ? "#D97706" : "#E11D48");
+  }
+
+  document.getElementById("vScore").textContent = score;
+  document.getElementById("feverPill").classList.toggle("on", combo >= 5);
+}
+
+function startGame() {
+  if (running) return;
+  running = true;
+  score = 0;
+  timeLeft = 30;
+  combo = 0;
+  maxCombo = 0;
+
+  for (let i = 0; i < 9; i++) clearSlot(i);
+  document.getElementById("resultBox").classList.remove("show");
+  document.getElementById("vScore").textContent = "0";
+  document.getElementById("vTime").textContent = "30s";
+  document.getElementById("feverPill").classList.remove("on");
+  document.getElementById("startBtn").textContent = UI[currentLang].playing;
+
+  spawnOne();
+  spawnId = setInterval(() => {
+    spawnOne();
+    if (timeLeft <= 15 && Math.random() < 0.55) spawnOne();
+  }, 460);
+
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    document.getElementById("vTime").textContent = `${timeLeft}s`;
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function endGame() {
+  running = false;
+  clearInterval(timerId);
+  clearInterval(spawnId);
+  for (let i = 0; i < 9; i++) clearSlot(i);
+  document.getElementById("feverPill").classList.remove("on");
+
+  const isNewBest = score > bestScore;
+  if (isNewBest) {
+    bestScore = score;
+    localStorage.setItem(STORAGE_BEST, String(bestScore));
+    document.getElementById("vBest").textContent = bestScore;
+  }
+
+  let grade = "RANK C";
+  if (score >= 4500) grade = "RANK S 👑";
+  else if (score >= 3000) grade = "RANK A 🌟";
+  else if (score >= 1600) grade = "RANK B ✨";
+
+  const t = UI[currentLang];
+  document.getElementById("gradeBadge").textContent = grade;
+  document.getElementById("resultTitle").textContent = isNewBest ? `${score}pt · ${t.resNew}` : `${score}pt`;
+  document.getElementById("resultSub").textContent = `${t.resNormal}${maxCombo}`;
+  document.getElementById("resultBox").classList.add("show");
+  document.getElementById("startBtn").textContent = t.again;
+}
+
+buildBoard();
+document.getElementById("vBest").textContent = bestScore;
+setLang(currentLang);
+</script>
+</body>
+</html>
