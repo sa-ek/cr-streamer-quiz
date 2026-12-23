@@ -397,7 +397,7 @@
 
   <header class="hero">
     <h1 id="heroTitle">🍰 CR KR 간식 카페</h1>
-    <p id="heroSub">손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (45초)</p>
+    <p id="heroSub">손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (30초)</p>
   </header>
 
   <div class="hud">
@@ -407,7 +407,7 @@
     </div>
     <div class="hud-box">
       <div class="hud-k" id="kTime">남은 시간</div>
-      <div class="hud-v" id="vTime">45s</div>
+      <div class="hud-v" id="vTime">30s</div>
     </div>
     <div class="hud-box">
       <div class="hud-k" id="kBest">최고 매출</div>
@@ -463,7 +463,7 @@ const UI = {
   ko: {
     fanBadge: "🍰 FAN MADE · KR 카페 타이쿤",
     heroTitle: "🍰 CR KR 간식 카페",
-    heroSub: "손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (45초)",
+    heroSub: "손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (30초)",
     kScore: "매출",
     kTime: "남은 시간",
     kBest: "최고 매출",
@@ -480,7 +480,7 @@ const UI = {
   jp: {
     fanBadge: "🍰 FAN MADE · KRカフェタイクーン",
     heroTitle: "🍰 CR KR おやつカフェ",
-    heroSub: "席を選んで注文メニューをタップして提供しよう！（45秒）",
+    heroSub: "席を選んで注文メニューをタップして提供しよう！（30秒）",
     kScore: "売上",
     kTime: "残り時間",
     kBest: "ベスト",
@@ -499,7 +499,7 @@ const UI = {
 let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
 let bestScore = Number(localStorage.getItem(STORAGE_BEST) || "0");
 let score = 0;
-let timeLeft = 45;
+let timeLeft = 30;
 let combo = 0;
 let servedCount = 0;
 let running = false;
@@ -660,7 +660,7 @@ function startGame() {
   if (running) return;
   running = true;
   score = 0;
-  timeLeft = 45;
+  timeLeft = 30;
   combo = 0;
   servedCount = 0;
   selectedSeat = 0;
@@ -668,7 +668,7 @@ function startGame() {
 
   document.getElementById("resultBox").classList.remove("show");
   document.getElementById("vScore").textContent = "0";
-  document.getElementById("vTime").textContent = "45s";
+  document.getElementById("vTime").textContent = "30s";
   document.getElementById("feverPill").classList.remove("on");
   document.getElementById("startBtn").textContent = UI[currentLang].playing;
   renderCounter();
@@ -695,9 +695,9 @@ function endGame() {
   }
 
   let grade = "RANK C";
-  if (score >= 4000) grade = "RANK S 👑";
-  else if (score >= 2600) grade = "RANK A 🌟";
-  else if (score >= 1400) grade = "RANK B ✨";
+  if (score >= 2800) grade = "RANK S 👑";
+  else if (score >= 1800) grade = "RANK A 🌟";
+  else if (score >= 900) grade = "RANK B ✨";
 
   const t = UI[currentLang];
   document.getElementById("gradeBadge").textContent = grade;
