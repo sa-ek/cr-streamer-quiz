@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>오늘의 CR 운세 &amp; 파트너 매칭</title>
+<style>
+  /*
+    Look exploration (own-look):
+    CR-inspired street/esports look: deep matte carbon black (#0B0B0F),
+    sharp CR crimson red (#E6233B) accents, crisp white typography.
+    Clean 1-tap fortune & partner card with 20 CR Streamer members.
+  */
+
+  :root {
+    --bg: #0B0B0F;
+    --bg-card: #15151C;
+    --bg-card-2: #1E1E28;
+    --border: rgba(230, 35, 59, 0.5);
+    --border-soft: rgba(255, 255, 255, 0.12);
+    --red: #E6233B;
+    --red-soft: rgba(230, 35, 59, 0.16);
+    --mint: #F87171;
+    --text: #FFFFFF;
+    --muted: #A1A1B5;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 18% 8%, rgba(230, 35, 59, 0.16), transparent 40%),
+      radial-gradient(circle at 86% 24%, rgba(230, 35, 59, 0.10), transparent 42%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .fan-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    border: 1px solid var(--border);
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 6vw, 30px);
+    margin: 0 0 4px;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Tarot Back */
+  .tarot-back {
+    width: 100%;
+    min-height: 300px;
+    border-radius: 22px;
+    border: 2px solid var(--red);
+    background:
+      radial-gradient(circle at 50% 42%, rgba(230, 35, 59, 0.18), transparent 60%),
+      linear-gradient(155deg, #191922 0%, #0E0E14 100%);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 0 0 5px rgba(230, 35, 59, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text);
+    transition: transform 0.15s ease;
+  }
+
+  .tarot-back:active { transform: scale(0.97); }
+
+  .tarot-orb {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FF8A98, #E6233B 50%, #880E1E 100%);
+    box-shadow: 0 0 28px rgba(230, 35, 59, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+
+  .tarot-back-title {
+    font-family: var(--font-display);
+    font-size: 23px;
+    color: var(--red);
+    margin-bottom: 6px;
+  }
+
+  .tarot-back-sub {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Result Card */
+  .result-card {
+    display: none;
+    width: 100%;
+    border-radius: 22px;
+    border: 2px solid var(--border);
+    background: linear-gradient(165deg, #191922 0%, #0E0E14 100%);
+    padding: 18px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    animation: revealCard 0.3s ease;
+  }
+
+  .result-card.visible { display: block; }
+
+  @keyframes revealCard {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .luck-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .date-tag {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .partner-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 12px;
+  }
+
+  .partner-img-wrap {
+    width: 82px;
+    height: 104px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .partner-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .partner-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .partner-role {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 2px;
+  }
+
+  .partner-name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .partner-tag {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mini-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .fact-cell {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 10px 11px;
+  }
+
+  .fact-k {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .fact-v {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    min-height: 46px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary:active, .btn-secondary:active { transform: scale(0.98); }
+  .btn-primary { background: var(--red); color: #FFFFFF; }
+  .btn-secondary { background: var(--bg-card-2); color: var(--text); border: 1px solid var(--border-soft); }
+
+  .toast {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--mint);
+    min-height: 18px;
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">✨ FAN MADE · 비공식 팬 운세</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🔮 오늘의 CR 운세 &amp; 파트너</h1>
+    <p id="heroSub">카드를 탭해서 오늘의 운세와 CR 파트너를 뽑아 보세요!</p>
+  </header>
+
+  <button type="button" class="tarot-back" id="drawCardBtn" onclick="drawFortune()">
+    <div class="tarot-orb">🔮</div>
+    <div class="tarot-back-title" id="drawTitle">탭해서 카드 뽑기</div>
+    <div class="tarot-back-sub" id="drawSub">오늘 나랑 찰떡인 CR 스트리머는 누구?</div>
+  </button>
+
+  <article class="result-card" id="resultCard" aria-live="polite">
+    <div class="result-top">
+      <div class="luck-pill" id="luckPill">🌟 대길 · ★★★★★</div>
+      <div class="date-tag" id="dateTag">2026.12.24</div>
+    </div>
+
+    <div class="partner-box">
+      <div class="partner-img-wrap">
+        <img id="partnerImg" src="imgs/cpt.png" alt="Partner" />
+      </div>
+      <div class="partner-meta">
+        <div class="partner-role" id="partnerRole">오늘의 매칭 파트너</div>
+        <div class="partner-name" id="partnerName">Cpt</div>
+        <div class="partner-tag" id="partnerTag"></div>
+      </div>
+    </div>
+
+    <div class="mini-facts">
+      <div class="fact-cell">
+        <div class="fact-k" id="kActivity">오늘 함께할 일</div>
+        <div class="fact-v" id="vActivity"></div>
+      </div>
+      <div class="fact-cell">
+        <div class="fact-k" id="kItem">럭키 아이템</div>
+        <div class="fact-v" id="vItem"></div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn-primary" id="saveImgBtn" onclick="downloadResultCard()">📸 이미지 저장</button>
+      <button type="button" class="btn-secondary" id="redrawBtn" onclick="drawFortune()">🔄 다시 뽑기</button>
+    </div>
+    <div class="toast" id="toastMsg"></div>
+  </article>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 운세이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const STORAGE_LAST = "cr_fortune_last_v5";
+const SESSION_LANG = "cr_fortune_lang_v1";
+
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+let currentResult = null;
+
+const UI = {
+  ko: {
+    fanBadge: "✨ FAN MADE · 비공식 팬 운세",
+    heroTitle: "🔮 오늘의 CR 운세 & 파트너",
+    heroSub: "카드를 탭해서 오늘의 운세와 CR 파트너를 뽑아 보세요!",
+    drawTitle: "탭해서 카드 뽑기",
+    drawSub: "오늘 나랑 찰떡인 CR 스트리머는 누구?",
+    partnerRole: "오늘의 매칭 파트너",
+    kActivity: "오늘 함께할 일",
+    kItem: "럭키 아이템",
+    saveImgBtn: "📸 이미지 저장",
+    redrawBtn: "🔄 다시 뽑기",
+    footerNote: "팬이 만든 비공식 운세이며 Crazy Raccoon 공식 페이지가 아닙니다.",
+    savedToast: "결과 카드를 저장했어요! ✨"
+  },
+  jp: {
+    fanBadge: "✨ FAN MADE · 非公式ファン占い",
+    heroTitle: "🔮 今日のCR運勢＆パートナー",
+    heroSub: "カードをタップして今日の運勢とCRパートナーを引こう！",
+    drawTitle: "タップしてカードを引く",
+    drawSub: "今日あなたと相性バッチリのCRストリーマーは誰？",
+    partnerRole: "今日のマッチパートナー",
+    kActivity: "今日一緒にすること",
+    kItem: "ラッキーアイテム",
+    saveImgBtn: "📸 画像を保存",
+    redrawBtn: "🔄 もう一度引く",
+    footerNote: "ファンによる非公式の占いであり、Crazy Raccoon公式ではありません。",
+    savedToast: "結果カードを保存しました！✨"
+  }
+};
+
+const LUCKS = [
+  { ko: "🌟 대길 · ★★★★★", jp: "🌟 大吉 · ★★★★★" },
+  { ko: "✨ 길 · ★★★★☆", jp: "✨ 吉 · ★★★★☆" },
+  { ko: "🍀 소길 · ★★★☆☆", jp: "🍀 小吉 · ★★★☆☆" },
+  { ko: "⚡ 의외의 대박 · ★★★★☆", jp: "⚡ まさかの大当たり · ★★★★☆" }
+];
+
+const PARTNERS = [
+  {
+    img: "imgs/cpt.png",
+    nameKo: "Cpt", nameJp: "Cpt",
+    tagKo: "온화하고 다정한 애교쟁이", tagJp: "優しく温和な愛されキャラ",
+    actKo: "슈퍼카 드라이브", actJp: "スーパーカーでドライブ",
+    itemKo: "스시 세트", itemJp: "お寿司"
+  },
+  {
+    img: "imgs/mondo.png",
+    nameKo: "Mondo", nameJp: "Mondo",
+    tagKo: "시크하고 장난기 넘치는 독설가", tagJp: "飄々とした毒舌ストリーマー",
+    actKo: "티격태격 콤비 플레이", actJp: "わちゃわちゃコンビプレイ",
+    itemKo: "아이스 커피", itemJp: "アイスコーヒー"
+  },
+  {
+    img: "imgs/ras.png",
+    nameKo: "Ras", nameJp: "Ras",
+    tagKo: "매일매일 하피~ 전설의 에이스", tagJp: "毎日ハッピー！伝説のエース",
+    actKo: "딸기 케이크 나눠 먹기", actJp: "イチゴケーキを半分こ",
+    itemKo: "딸기 쇼트케이크", itemJp: "イチゴショートケーキ"
+  },
+  {
+    img: "imgs/selly.png",
+    nameKo: "Selly", nameJp: "Selly",
+    tagKo: "든든한 샷발과 반전 귀여움", tagJp: "頼れる火力とギャップの可愛さ",
+    actKo: "랭크전 시원한 캐리", actJp: "爽快ランクマッチキャリー",
+    itemKo: "매운 떡볶이", itemJp: "ピリ辛トッポッキ"
+  },
+  {
+    img: "imgs/zeder.png",
+    nameKo: "Zeder", nameJp: "Zeder",
+    tagKo: "차분하고 믿음직한 든든이", tagJp: "落ち着いて頼れるお兄さん",
+    actKo: "조용한 산책 & 미션", actJp: "静かな散歩＆協力ミッション",
+    itemKo: "따뜻한 유자차", itemJp: "温かいゆず茶"
+  },
+  {
+    img: "imgs/mainy.png",
+    nameKo: "Mainy", nameJp: "Mainy",
+    tagKo: "FPS에 진심인 귀여운 막내", tagJp: "FPSに本気な可愛い末っ子",
+    actKo: "듀오 연승 도전", actJp: "デュオ連勝チャレンジ",
+    itemKo: "게이밍 마우스", itemJp: "ゲーミングマウス"
+  },
+  {
+    img: "imgs/daruma.png",
+    nameKo: "다루마이즈갓", nameJp: "だるまいずごっど",
+    tagKo: "입만 열면 빵 터지는 예능신", tagJp: "口を開けば爆笑のエンタメ神",
+    actKo: "만담 듀오 토크", actJp: "爆笑漫才デュオトーク",
+    itemKo: "에너지 드링크", itemJp: "エナジードリンク"
+  },
+  {
+    img: "imgs/arisaka.png",
+    nameKo: "아리사카", nameJp: "ありさか",
+    tagKo: "다정한 츳코미 & 콤비 장인", tagJp: "優しいツッコミ＆名コンビ職人",
+    actKo: "디저트 먹고 수다 떨기", actJp: "スイーツ買って雑談",
+    itemKo: "편의점 푸딩", itemJp: "とろけるプリン"
+  },
+  {
+    img: "imgs/vanilla.png",
+    nameKo: "VanilLa", nameJp: "VanilLa",
+    tagKo: "나긋하고 센스 있는 분위기 메이커", tagJp: "穏やかでセンス抜群のムードメーカー",
+    actKo: "밤 드라이브 & 음악 감상", actJp: "夜のドライブ＆音楽タイム",
+    itemKo: "바닐라 라떼", itemJp: "バニララテ"
+  },
+  {
+    img: "imgs/karubi.png",
+    nameKo: "아카미 카루비", nameJp: "赤見かるび",
+    tagKo: "에너지 MAX 고기 요정", tagJp: "エネルギーMAXのお肉妖精",
+    actKo: "호화로운 야식 파티", actJp: "豪華な夜食パーティー",
+    itemKo: "삼겹살 & 딸기 젤리", itemJp: "焼肉＆いちごグミ"
+  },
+  {
+    img: "imgs/amatsuki.png",
+    nameKo: "아마츠키", nameJp: "天月",
+    tagKo: "달달한 목소리의 밤하늘 보컬", tagJp: "甘い歌声の夜空ボーカル",
+    actKo: "심야 노래방 & 플리", actJp: "深夜カラオケ＆プレイリスト",
+    itemKo: "블루투스 이어폰", itemJp: "ワイヤレスイヤホン"
+  },
+  {
+    img: "imgs/uruca.png",
+    nameKo: "우루카", nameJp: "うるか",
+    tagKo: "쿨한 판단력의 전략가", tagJp: "クールな判断力のストラテジスト",
+    actKo: "완벽한 오더로 승리", actJp: "完璧なオーダーで勝利",
+    itemKo: "시원한 탄산수", itemJp: "冷たい炭酸水"
+  },
+  {
+    img: "imgs/jasper.png",
+    nameKo: "じゃすぱー(쟈스파)", nameJp: "じゃすぱー",
+    tagKo: "분위기 띄우는 유쾌한 치어리더", tagJp: "場を盛り上げる陽気なムードメーカー",
+    actKo: "웃음 참기 챌린지", actJp: "笑いこらえチャレンジ",
+    itemKo: "바삭한 감자칩", itemJp: "パリパリポテチ"
+  },
+  {
+    img: "imgs/kinako.png",
+    nameKo: "kinako(키나코)", nameJp: "kinako",
+    tagKo: "포근하고 사랑스러운 치유계", tagJp: "ふんわり癒やし系の愛されキャラ",
+    actKo: "느긋한 듀오 한 판", actJp: "まったりデュオ一戦",
+    itemKo: "카라멜 마키아또", itemJp: "キャラメルマキアート"
+  },
+  {
+    img: "imgs/francisco.png",
+    nameKo: "프란시스코", nameJp: "ふらんしすこ",
+    tagKo: "유쾌하고 시원시원한 올라운더", tagJp: "気さくで頼れるオールラウンダー",
+    actKo: "시원한 샷발 구경하기", actJp: "爽快プレイ観戦",
+    itemKo: "탄산음료", itemJp: "炭酸ドリンク"
+  },
+  {
+    img: "imgs/obo.png",
+    nameKo: "obo(오보)", nameJp: "obo",
+    tagKo: "묵직한 존재감의 분위기 장인", tagJp: "独特の存在感のムードメーカー",
+    actKo: "밤샘 토크 & 게임", actJp: "夜更かしトーク＆ゲーム",
+    itemKo: "블랙 커피", itemJp: "ブラックコーヒー"
+  },
+  {
+    img: "imgs/neth.png",
+    nameKo: "neth(네스)", nameJp: "neth",
+    tagKo: "유머 감각 넘치는 전술가", tagJp: "ユーモア溢れる頼れる存在",
+    actKo: "유쾌한 팀워크 맞추기", actJp: "楽しいチームワーク",
+    itemKo: "에너지 바", itemJp: "エナジーバー"
+  },
+  {
+    img: "imgs/rion.png",
+    nameKo: "rion(리온)", nameJp: "rion",
+    tagKo: "예능감 폭발하는 열정 파이터", tagJp: "エンタメ力抜群のムードメーカー",
+    actKo: "텐션 높은 파티 게임", actJp: "ハイテンションパーティーゲーム",
+    itemKo: "시원한 제로콜라", itemJp: "冷たいドリンク"
+  },
+  {
+    img: "imgs/junbin.png",
+    nameKo: "JunBin", nameJp: "JunBin",
+    tagKo: "장난기 많은 레킹볼 장인", tagJp: "お茶目で愛嬌あるタンク",
+    actKo: "시원한 볼링 한 판", actJp: "爽快ボウリング",
+    itemKo: "따끈한 일식 덮밥", itemJp: "和食ランチ"
+  },
+  {
+    img: "imgs/max.png",
+    nameKo: "MAX", nameJp: "MAX",
+    tagKo: "팀을 받쳐주는 든든한 탱커", tagJp: "チームを支える安定タンク",
+    actKo: "포켓볼 한 게임", actJp: "ビリヤード対決",
+    itemKo: "달콤한 간식", itemJp: "美味しいおやつ"
+  },
+  {
+    img: "imgs/heesang.png",
+    nameKo: "HeeSang", nameJp: "HeeSang",
+    tagKo: "장꾸미 넘치는 천재 딜러", tagJp: "やんちゃで愛嬌あるダメージ",
+    actKo: "신작 게임 같이 하기", actJp: "新作ゲーム一緒にプレイ",
+    itemKo: "게이밍 키보드", itemJp: "ゲーミングキーボード"
+  },
+  {
+    img: "imgs/ch0r0ng.png",
+    nameKo: "CH0R0NG", nameJp: "CH0R0NG",
+    tagKo: "명랑하고 듬직한 서포터", tagJp: "陽気で親しみやすいサポート",
+    actKo: "노래방 & 굿즈 구경", actJp: "カラオケ＆グッズ巡り",
+    itemKo: "애니메이션 굿즈", itemJp: "アニメグッズ"
+  },
+  {
+    img: "imgs/vigilante.png",
+    nameKo: "Vigilante", nameJp: "Vigilante",
+    tagKo: "순간 판단력 뛰어난 서포터", tagJp: "瞬間判断力に優れたサポート",
+    actKo: "일식 맛집 투어", actJp: "和食の名店巡り",
+    itemKo: "포켓몬 키링", itemJp: "ポケモングッズ"
+  },
+  {
+    img: "imgs/ans.png",
+    nameKo: "ANS", nameJp: "ANS",
+    tagKo: "솔직하고 유쾌한 에임 장인", tagJp: "ストレートで陽気なエイム職人",
+    actKo: "밤 드라이브 & 기타 연주", actJp: "ドライブ＆ギター",
+    itemKo: "어쿠스틱 기타", itemJp: "アコースティックギター"
+  }
+];
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("drawTitle").textContent = t.drawTitle;
+  document.getElementById("drawSub").textContent = t.drawSub;
+  document.getElementById("partnerRole").textContent = t.partnerRole;
+  document.getElementById("kActivity").textContent = t.kActivity;
+  document.getElementById("kItem").textContent = t.kItem;
+  document.getElementById("saveImgBtn").textContent = t.saveImgBtn;
+  document.getElementById("redrawBtn").textContent = t.redrawBtn;
+  document.getElementById("footerNote").textContent = t.footerNote;
+
+  if (currentResult) renderResult(currentResult);
+}
+
+function drawFortune() {
+  currentResult = {
+    pIdx: Math.floor(Math.random() * PARTNERS.length),
+    lIdx: Math.floor(Math.random() * LUCKS.length),
+    date: getTodayStr()
+  };
+  localStorage.setItem(STORAGE_LAST, JSON.stringify(currentResult));
+  document.getElementById("toastMsg").textContent = "";
+  renderResult(currentResult);
+}
+
+function renderResult(res) {
+  const p = PARTNERS[res.pIdx] || PARTNERS[0];
+  const l = LUCKS[res.lIdx] || LUCKS[0];
+  const isKo = currentLang === "ko";
+
+  document.getElementById("drawCardBtn").style.display = "none";
+  document.getElementById("resultCard").classList.add("visible");
+
+  document.getElementById("luckPill").textContent = isKo ? l.ko : l.jp;
+  document.getElementById("dateTag").textContent = res.date;
+  const imgEl = document.getElementById("partnerImg");
+  imgEl.src = p.img;
+  imgEl.alt = isKo ? p.nameKo : p.nameJp;
+
+  document.getElementById("partnerName").textContent = isKo ? p.nameKo : p.nameJp;
+  document.getElementById("partnerTag").textContent = isKo ? p.tagKo : p.tagJp;
+  document.getElementById("vActivity").textContent = isKo ? p.actKo : p.actJp;
+  document.getElementById("vItem").textContent = isKo ? p.itemKo : p.itemJp;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function downloadResultCard() {
+  if (!currentResult) return;
+  const p = PARTNERS[currentResult.pIdx];
+  const l = LUCKS[currentResult.lIdx];
+  const isKo = currentLang === "ko";
+  const t = UI[currentLang];
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 860;
+  canvas.height = 670;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 860, 670);
+  grad.addColorStop(0, "#191922");
+  grad.addColorStop(1, "#0B0B0F");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 860, 670);
+
+  ctx.strokeStyle = "rgba(230, 35, 59, 0.7)";
+  ctx.lineWidth = 4;
+  roundRect(ctx, 32, 32, 796, 606, 32);
+  ctx.stroke();
+
+  ctx.fillStyle = "#E6233B";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(t.fanBadge, 64, 88);
+
+  ctx.fillStyle = "#A1A1B5";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(currentResult.date, 796, 88);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#E6233B";
+  roundRect(ctx, 64, 122, 360, 52, 26);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 26px sans-serif";
+  ctx.fillText(isKo ? l.ko : l.jp, 88, 157);
+
+  // Partner box
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  roundRect(ctx, 64, 200, 732, 240, 26);
+  ctx.fill();
+
+  const imgEl = document.getElementById("partnerImg");
+  if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+    ctx.save();
+    roundRect(ctx, 92, 224, 148, 192, 20);
+    ctx.clip();
+    ctx.drawImage(imgEl, 92, 224, 148, 192);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#E6233B";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(t.partnerRole, 268, 268);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 46px sans-serif";
+  ctx.fillText(isKo ? p.nameKo : p.nameJp, 268, 330);
+
+  ctx.fillStyle = "#A1A1B5";
+  ctx.font = "24px sans-serif";
+  ctx.fillText(isKo ? p.tagKo : p.tagJp, 268, 376);
+
+  // Two facts
+  const facts = [
+    [t.kActivity, isKo ? p.actKo : p.actJp],
+    [t.kItem, isKo ? p.itemKo : p.itemJp]
+  ];
+  facts.forEach((f, idx) => {
+    const rx = 64 + idx * 376;
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    roundRect(ctx, rx, 466, 356, 102, 20);
+    ctx.fill();
+    ctx.fillStyle = "#A1A1B5";
+    ctx.font = "20px sans-serif";
+    ctx.fillText(f[0], rx + 22, 504);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText(f[1], rx + 22, 542);
+  });
+
+  ctx.fillStyle = "#A1A1B5";
+  ctx.font = "19px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(t.footerNote, 430, 614);
+
+  const link = document.createElement("a");
+  link.download = `cr-fortune-${currentResult.date}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  document.getElementById("toastMsg").textContent = t.savedToast;
+}
+
+setLang(currentLang);
+try {
+  const savedLast = JSON.parse(localStorage.getItem(STORAGE_LAST) || "null");
+  if (savedLast && savedLast.date === getTodayStr()) {
+    currentResult = savedLast;
+    renderResult(currentResult);
+  }
+} catch (_) {}
+</script>
+</body>
+</html>
