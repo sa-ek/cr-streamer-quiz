@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>CR KR 간식 카페 타이쿤</title>
+<style>
+  /*
+    Look exploration (own-look):
+    Cozy strawberry-bakery & cafe counter:
+    warm cream (#FFF9F2) wall, soft rosewood counter (#FDE8E8),
+    cocoa-brown ink (#3D2822), berry-red (#E11D48) & honey-gold (#F59E0B) accents.
+  */
+
+  :root {
+    --bg: #FFF9F2;
+    --card: #FFFFFF;
+    --counter: #FFE8EC;
+    --border: #F5C6CE;
+    --berry: #E11D48;
+    --berry-soft: #FFE4E9;
+    --gold: #F59E0B;
+    --mint: #10B981;
+    --text: #3D2822;
+    --muted: #8C6D63;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 14% 8%, rgba(255, 200, 210, 0.32), transparent 36%),
+      radial-gradient(circle at 86% 16%, rgba(253, 224, 155, 0.28), transparent 38%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 470px;
+    margin: 0 auto;
+    padding: 14px 14px calc(26px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fan-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--berry-soft);
+    color: var(--berry);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--berry);
+    color: #FFFFFF;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(23px, 6vw, 29px);
+    margin: 0 0 2px;
+    color: var(--berry);
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .hud-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 15px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+
+  .hud-k {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .hud-v {
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .fever-bar {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .fever-pill {
+    display: none;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #E11D48, #F59E0B);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 13px;
+    animation: pulse 0.55s infinite alternate;
+  }
+
+  .fever-pill.on { display: inline-flex; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  /* Counter Seats */
+  .counter-area {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--counter);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+
+  .seat {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    min-height: 174px;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .seat.selected {
+    border-color: var(--berry);
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+  }
+
+  .seat.shake {
+    animation: shake 0.28s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .order-bubble {
+    width: 100%;
+    min-height: 36px;
+    border-radius: 11px;
+    background: #FFF7EB;
+    border: 1.5px solid #FDE68A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 6px;
+    font-size: 19px;
+  }
+
+  .order-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #FFFFFF;
+  }
+
+  .order-chip.done {
+    opacity: 0.28;
+    filter: grayscale(1);
+    text-decoration: line-through;
+  }
+
+  .cust-img {
+    width: 66px;
+    height: 82px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFF1F2;
+    border: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  .cust-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .cust-name {
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .seat-empty {
+    margin: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .pop-fx {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: 15px;
+    pointer-events: none;
+    animation: floatUp 0.55s ease forwards;
+    z-index: 5;
+  }
+
+  @keyframes floatUp {
+    from { opacity: 1; transform: translate(-50%, 0); }
+    to { opacity: 0; transform: translate(-50%, -20px); }
+  }
+
+  /* Kitchen Menu Tray */
+  .tray-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .menu-btn {
+    min-height: 62px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    transition: transform 0.1s, background 0.12s;
+  }
+
+  .menu-btn:active {
+    transform: scale(0.95);
+    background: var(--berry-soft);
+  }
+
+  .menu-ico { font-size: 23px; line-height: 1.1; }
+  .menu-txt { font-size: 12px; font-weight: 700; }
+
+  .result-box {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .result-box.show { display: block; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: #FFFBEB;
+    border: 2px solid var(--gold);
+    color: #B45309;
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .result-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    margin: 2px 0;
+  }
+
+  .result-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .start-btn {
+    width: 100%;
+    min-height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #F43F5E, #E11D48);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 19px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+  }
+
+  .start-btn:active { transform: scale(0.98); }
+
+  .footer-note {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">🍰 FAN MADE · KR 카페 타이쿤</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🍰 CR KR 간식 카페</h1>
+    <p id="heroSub">손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (45초)</p>
+  </header>
+
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-k" id="kScore">매출</div>
+      <div class="hud-v" id="vScore">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-k" id="kTime">남은 시간</div>
+      <div class="hud-v" id="vTime">45s</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-k" id="kBest">최고 매출</div>
+      <div class="hud-v" id="vBest">0</div>
+    </div>
+  </div>
+
+  <div class="fever-bar">
+    <div class="fever-pill" id="feverPill">🔥 RUSH FEVER x2!</div>
+  </div>
+
+  <div class="counter-area" id="counter"></div>
+
+  <div class="tray-label" id="trayLabel">👇 아래 메뉴를 눌러 선택된 손님에게 서빙!</div>
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="grade-badge" id="gradeBadge">RANK S</div>
+    <div class="result-title" id="resultTitle"></div>
+    <p class="result-sub" id="resultSub"></p>
+  </div>
+
+  <button type="button" class="start-btn" id="startBtn" onclick="startGame()">🍰 오픈하기!</button>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 미니게임이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const STORAGE_BEST = "cr_kr_cafe_best_v1";
+const SESSION_LANG = "cr_kr_cafe_lang_v1";
+
+const CUSTOMERS = [
+  { name: "Cpt", img: "imgs/cpt.png", fav: "sushi" },
+  { name: "Mondo", img: "imgs/mondo.png", fav: "coffee" },
+  { name: "Ras", img: "imgs/ras.png", fav: "cake" },
+  { name: "Selly", img: "imgs/selly.png", fav: "tteok" },
+  { name: "Zeder", img: "imgs/zeder.png", fav: "yuja" },
+  { name: "Mainy", img: "imgs/mainy.png", fav: "cola" }
+];
+
+const MENUS = [
+  { id: "sushi", ico: "🍣", ko: "스시", jp: "お寿司" },
+  { id: "cake", ico: "🍓", ko: "딸기케이크", jp: "苺ケーキ" },
+  { id: "tteok", ico: "🌶️", ko: "떡볶이", jp: "トッポッキ" },
+  { id: "yuja", ico: "🍋", ko: "유자차", jp: "ゆず茶" },
+  { id: "coffee", ico: "☕", ko: "아이스커피", jp: "アイスコーヒー" },
+  { id: "cola", ico: "🥤", ko: "제로콜라", jp: "ゼロコーラ" }
+];
+
+const UI = {
+  ko: {
+    fanBadge: "🍰 FAN MADE · KR 카페 타이쿤",
+    heroTitle: "🍰 CR KR 간식 카페",
+    heroSub: "손님 자리 터치 후 주문 메뉴를 톡톡 눌러 서빙하세요! (45초)",
+    kScore: "매출",
+    kTime: "남은 시간",
+    kBest: "최고 매출",
+    fever: "🔥 RUSH FEVER x2!",
+    trayLabel: "👇 아래 메뉴를 눌러 선택된 손님에게 서빙!",
+    start: "🍰 오픈하기!",
+    playing: "☕ 영업 중...",
+    again: "🔄 다시 영업하기!",
+    waiting: "대기 중...",
+    footerNote: "팬이 만든 비공식 미니게임이며 Crazy Raccoon 공식 페이지가 아닙니다.",
+    resNew: "🎉 최고 매출 달성!",
+    resServed: "서빙 완료: "
+  },
+  jp: {
+    fanBadge: "🍰 FAN MADE · KRカフェタイクーン",
+    heroTitle: "🍰 CR KR おやつカフェ",
+    heroSub: "席を選んで注文メニューをタップして提供しよう！（45秒）",
+    kScore: "売上",
+    kTime: "残り時間",
+    kBest: "ベスト",
+    fever: "🔥 RUSH FEVER x2!",
+    trayLabel: "👇 メニューを押して選んだお客さんに提供！",
+    start: "🍰 オープンする！",
+    playing: "☕ 営業中...",
+    again: "🔄 もう一度営業！",
+    waiting: "待機中...",
+    footerNote: "ファンによる非公式ミニゲームであり、Crazy Raccoon公式ではありません。",
+    resNew: "🎉 ベスト売上更新！",
+    resServed: "提供数: "
+  }
+};
+
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+let bestScore = Number(localStorage.getItem(STORAGE_BEST) || "0");
+let score = 0;
+let timeLeft = 45;
+let combo = 0;
+let servedCount = 0;
+let running = false;
+let timerId = null;
+let selectedSeat = 0;
+let seats = [null, null, null];
+
+function renderMenus() {
+  const grid = document.getElementById("menuGrid");
+  grid.innerHTML = "";
+  MENUS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menu-btn";
+    btn.innerHTML = `<span class="menu-ico">${m.ico}</span><span class="menu-txt">${currentLang === "ko" ? m.ko : m.jp}</span>`;
+    btn.addEventListener("pointerdown", () => serveMenu(m.id));
+    grid.appendChild(btn);
+  });
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("kScore").textContent = t.kScore;
+  document.getElementById("kTime").textContent = t.kTime;
+  document.getElementById("kBest").textContent = t.kBest;
+  document.getElementById("feverPill").textContent = t.fever;
+  document.getElementById("trayLabel").textContent = t.trayLabel;
+  document.getElementById("footerNote").textContent = t.footerNote;
+  if (!running) {
+    document.getElementById("startBtn").textContent = document.getElementById("resultBox").classList.contains("show") ? t.again : t.start;
+  }
+  renderMenus();
+  renderCounter();
+}
+
+function makeOrder(cust) {
+  const count = Math.random() < 0.65 ? 2 : 1;
+  const items = [{ id: cust.fav, done: false }];
+  if (count === 2) {
+    const other = MENUS[Math.floor(Math.random() * MENUS.length)].id;
+    items.push({ id: other, done: false });
+  }
+  return { cust, items };
+}
+
+function fillSeat(idx) {
+  const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+  seats[idx] = makeOrder(cust);
+}
+
+function renderCounter() {
+  const area = document.getElementById("counter");
+  area.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const s = seats[i];
+    const div = document.createElement("div");
+    div.className = "seat" + (selectedSeat === i ? " selected" : "");
+    div.id = `seat-${i}`;
+    div.addEventListener("pointerdown", () => {
+      selectedSeat = i;
+      renderCounter();
+    });
+
+    if (!s) {
+      div.innerHTML = `<div class="seat-empty">${UI[currentLang].waiting}</div>`;
+    } else {
+      const chips = s.items.map(it => {
+        const ico = MENUS.find(m => m.id === it.id).ico;
+        return `<span class="order-chip${it.done ? " done" : ""}">${ico}</span>`;
+      }).join("");
+      div.innerHTML = `
+        <div class="order-bubble">${chips}</div>
+        <div class="cust-img"><img src="${s.cust.img}" alt="${s.cust.name}"></div>
+        <div class="cust-name">${s.cust.name}</div>
+      `;
+    }
+    area.appendChild(div);
+  }
+}
+
+function showFx(idx, text, color) {
+  const seatEl = document.getElementById(`seat-${idx}`);
+  if (!seatEl) return;
+  const fx = document.createElement("div");
+  fx.className = "pop-fx";
+  fx.style.color = color;
+  fx.textContent = text;
+  seatEl.appendChild(fx);
+  setTimeout(() => fx.remove(), 550);
+}
+
+function serveMenu(menuId) {
+  if (!running) return;
+  let seat = seats[selectedSeat];
+  if (!seat) {
+    const nextIdx = seats.findIndex(Boolean);
+    if (nextIdx === -1) return;
+    selectedSeat = nextIdx;
+    seat = seats[selectedSeat];
+  }
+
+  const targetItem = seat.items.find(it => !it.done && it.id === menuId);
+  if (!targetItem) {
+    combo = 0;
+    score = Math.max(0, score - 50);
+    document.getElementById("vScore").textContent = score;
+    document.getElementById("feverPill").classList.remove("on");
+    const el = document.getElementById(`seat-${selectedSeat}`);
+    if (el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+    }
+    showFx(selectedSeat, "-50", "#E11D48");
+    return;
+  }
+
+  targetItem.done = true;
+  const allDone = seat.items.every(it => it.done);
+  if (allDone) {
+    combo += 1;
+    servedCount += 1;
+    const feverMul = combo >= 4 ? 2 : 1;
+    const pts = (seat.items.length === 2 ? 250 : 150) * feverMul;
+    score += pts;
+    document.getElementById("vScore").textContent = score;
+    document.getElementById("feverPill").classList.toggle("on", combo >= 4);
+
+    const doneSeat = selectedSeat;
+    seats[doneSeat] = null;
+    renderCounter();
+    showFx(doneSeat, `✨ +${pts}`, "#10B981");
+
+    setTimeout(() => {
+      if (!running) return;
+      fillSeat(doneSeat);
+      if (!seats[selectedSeat]) {
+        const nextIdx = seats.findIndex(Boolean);
+        if (nextIdx !== -1) selectedSeat = nextIdx;
+      }
+      renderCounter();
+    }, 240);
+  } else {
+    renderCounter();
+  }
+}
+
+function startGame() {
+  if (running) return;
+  running = true;
+  score = 0;
+  timeLeft = 45;
+  combo = 0;
+  servedCount = 0;
+  selectedSeat = 0;
+  for (let i = 0; i < 3; i++) fillSeat(i);
+
+  document.getElementById("resultBox").classList.remove("show");
+  document.getElementById("vScore").textContent = "0";
+  document.getElementById("vTime").textContent = "45s";
+  document.getElementById("feverPill").classList.remove("on");
+  document.getElementById("startBtn").textContent = UI[currentLang].playing;
+  renderCounter();
+
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    document.getElementById("vTime").textContent = `${timeLeft}s`;
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function endGame() {
+  running = false;
+  clearInterval(timerId);
+  seats = [null, null, null];
+  document.getElementById("feverPill").classList.remove("on");
+  renderCounter();
+
+  const isNewBest = score > bestScore;
+  if (isNewBest) {
+    bestScore = score;
+    localStorage.setItem(STORAGE_BEST, String(bestScore));
+    document.getElementById("vBest").textContent = bestScore;
+  }
+
+  let grade = "RANK C";
+  if (score >= 4000) grade = "RANK S 👑";
+  else if (score >= 2600) grade = "RANK A 🌟";
+  else if (score >= 1400) grade = "RANK B ✨";
+
+  const t = UI[currentLang];
+  document.getElementById("gradeBadge").textContent = grade;
+  document.getElementById("resultTitle").textContent = isNewBest ? `${score}pt · ${t.resNew}` : `${score}pt`;
+  document.getElementById("resultSub").textContent = `${t.resServed}${servedCount}`;
+  document.getElementById("resultBox").classList.add("show");
+  document.getElementById("startBtn").textContent = t.again;
+}
+
+document.getElementById("vBest").textContent = bestScore;
+setLang(currentLang);
+</script>
+</body>
+</html>
