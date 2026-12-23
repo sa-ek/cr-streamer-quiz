@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>CR KR 쪼꼬미 합체!</title>
+<style>
+  /*
+    Look exploration (own-look):
+    Cozy pastel desk puzzle / sticker collection book:
+    warm cream (#FFFBF2) ground, toasted almond board (#E8DCCB),
+    with a live 6-member unlock strip at the top.
+  */
+
+  :root {
+    --bg: #FFFBF2;
+    --board: #DECDBA;
+    --cell: #EFE4D6;
+    --card: #FFFFFF;
+    --accent: #FF6B6B;
+    --accent-dark: #E04F5F;
+    --text: #332722;
+    --muted: #827067;
+    --border: #E5D7C5;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(255, 190, 152, 0.28), transparent 36%),
+      radial-gradient(circle at 88% 18%, rgba(167, 243, 208, 0.28), transparent 36%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 14px 14px calc(26px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fan-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #FFE8E5;
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .title-block h1 {
+    font-family: var(--font-display);
+    font-size: 25px;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .title-block p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .scores {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .score-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 12px;
+    text-align: center;
+    min-width: 70px;
+  }
+
+  .score-k {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .score-v {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.15;
+  }
+
+  /* Collection strip */
+  .dex {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .dex-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.32;
+    filter: grayscale(1);
+    transition: opacity 0.2s, filter 0.2s, transform 0.2s;
+  }
+
+  .dex-item.unlocked {
+    opacity: 1;
+    filter: none;
+  }
+
+  .dex-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: #FFF7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .dex-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .dex-name {
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Game Board */
+  .board-wrap {
+    position: relative;
+    background: var(--board);
+    border-radius: 20px;
+    padding: 10px;
+    touch-action: none;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 24px rgba(130, 112, 103, 0.16);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--cell);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tile.filled {
+    background: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    animation: popIn 0.14s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.85); }
+    to { transform: scale(1); }
+  }
+
+  .tile.t2 { border-color: #C4B5FD; background: #F5F3FF; }
+  .tile.t4 { border-color: #6EE7B7; background: #ECFDF5; }
+  .tile.t8 { border-color: #FDBA74; background: #FFF7ED; }
+  .tile.t16 { border-color: #FDA4AF; background: #FFF1F2; }
+  .tile.t32 { border-color: #F472B6; background: #FDF2F8; }
+  .tile.t64 { border-color: #60A5FA; background: #EFF6FF; }
+  .tile.t128 { border-color: #F59E0B; background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+
+  .tile img {
+    width: 100%;
+    height: 75%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .tile-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 2px 4px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .crown-emoji {
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: rgba(255, 251, 242, 0.88);
+    backdrop-filter: blur(4px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 5;
+  }
+
+  .overlay.show { display: flex; }
+
+  .overlay h2 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    margin: 0 0 8px;
+    color: var(--accent-dark);
+  }
+
+  .overlay p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    flex: 1;
+    min-height: 46px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 10px 14px;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn-main { background: var(--accent); color: #FFFFFF; }
+  .btn-sub { background: var(--card); color: var(--text); border: 2px solid var(--border); }
+
+  .footer-note {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">🧩 FAN MADE · KR 합체 퍼즐</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <div class="header-row">
+    <div class="title-block">
+      <h1 id="heroTitle">🧩 CR KR 쪼꼬미 합체!</h1>
+      <p id="heroSub">밀어서 같은 멤버를 합치세요!</p>
+    </div>
+    <div class="scores">
+      <div class="score-box">
+        <div class="score-k" id="kScore">점수</div>
+        <div class="score-v" id="vScore">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-k" id="kBest">최고</div>
+        <div class="score-v" id="vBest">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dex" id="dex"></div>
+
+  <div class="board-wrap" id="boardWrap">
+    <div class="grid" id="grid"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="overTitle">게임 오버!</h2>
+      <p id="overSub">더 이상 움직일 수 없어요</p>
+      <button type="button" class="btn btn-main" id="overBtn" onclick="initGame()">🔄 다시 하기</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button type="button" class="btn btn-sub" id="undoBtn" onclick="undoMove()">↩️ 한 수 무르기</button>
+    <button type="button" class="btn btn-main" id="newBtn" onclick="initGame()">🔄 새 게임</button>
+  </div>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 퍼즐 게임이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const STORAGE_BEST = "cr_kr_merge_best_v1";
+const SESSION_LANG = "cr_kr_merge_lang_v1";
+
+const TIERS = [
+  { val: 2, name: "Mainy", img: "imgs/mainy.png" },
+  { val: 4, name: "Zeder", img: "imgs/zeder.png" },
+  { val: 8, name: "Selly", img: "imgs/selly.png" },
+  { val: 16, name: "Ras", img: "imgs/ras.png" },
+  { val: 32, name: "Mondo", img: "imgs/mondo.png" },
+  { val: 64, name: "Cpt", img: "imgs/cpt.png" },
+  { val: 128, name: "CR★", img: null }
+];
+
+const UI = {
+  ko: {
+    fanBadge: "🧩 FAN MADE · KR 합체 퍼즐",
+    heroTitle: "🧩 CR KR 쪼꼬미 합체!",
+    heroSub: "밀어서 같은 멤버를 합치세요!",
+    kScore: "점수",
+    kBest: "최고",
+    overTitle: "게임 오버!",
+    overSub: "더 이상 움직일 수 없어요",
+    overBtn: "🔄 다시 하기",
+    undoBtn: "↩️ 한 수 무르기",
+    newBtn: "🔄 새 게임",
+    footerNote: "팬이 만든 비공식 퍼즐 게임이며 Crazy Raccoon 공식 페이지가 아닙니다."
+  },
+  jp: {
+    fanBadge: "🧩 FAN MADE · KR合体パズル",
+    heroTitle: "🧩 CR KR ちょこみ合体！",
+    heroSub: "スワイプで同じメンバーを合体しよう！",
+    kScore: "スコア",
+    kBest: "ベスト",
+    overTitle: "ゲームオーバー！",
+    overSub: "これ以上動かせません",
+    overBtn: "🔄 もう一度",
+    undoBtn: "↩️ 一手戻す",
+    newBtn: "🔄 リセット",
+    footerNote: "ファンによる非公式パズルであり、Crazy Raccoon公式ではありません。"
+  }
+};
+
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+let bestScore = Number(localStorage.getItem(STORAGE_BEST) || "0");
+let board = [];
+let score = 0;
+let unlocked = new Set([2]);
+let prevState = null;
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("kScore").textContent = t.kScore;
+  document.getElementById("kBest").textContent = t.kBest;
+  document.getElementById("overTitle").textContent = t.overTitle;
+  document.getElementById("overSub").textContent = t.overSub;
+  document.getElementById("overBtn").textContent = t.overBtn;
+  document.getElementById("undoBtn").textContent = t.undoBtn;
+  document.getElementById("newBtn").textContent = t.newBtn;
+  document.getElementById("footerNote").textContent = t.footerNote;
+}
+
+function tierFor(val) {
+  return TIERS.find(t => t.val === val) || { val, name: `CR×${val}`, img: null };
+}
+
+function addRandomTile() {
+  const empty = [];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (board[r][c] === 0) empty.push([r, c]);
+    }
+  }
+  if (empty.length === 0) return;
+  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+  const val = Math.random() < 0.85 ? 2 : 4;
+  board[r][c] = val;
+  unlocked.add(val);
+}
+
+function initGame() {
+  board = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+  score = 0;
+  unlocked = new Set([2]);
+  prevState = null;
+  document.getElementById("overlay").classList.remove("show");
+  addRandomTile();
+  addRandomTile();
+  render();
+}
+
+function slideLine(line) {
+  const nums = line.filter(v => v !== 0);
+  const out = [];
+  let gained = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
+      const nv = nums[i] * 2;
+      out.push(nv);
+      gained += nv * 10;
+      unlocked.add(nv);
+      i++;
+    } else {
+      out.push(nums[i]);
+    }
+  }
+  while (out.length < 4) out.push(0);
+  return { out, gained };
+}
+
+function move(dir) {
+  const snapshot = board.map(r => [...r]);
+  const prevScore = score;
+  let moved = false;
+  let totalGain = 0;
+
+  for (let i = 0; i < 4; i++) {
+    let line = [];
+    for (let j = 0; j < 4; j++) {
+      if (dir === "left") line.push(board[i][j]);
+      else if (dir === "right") line.push(board[i][3 - j]);
+      else if (dir === "up") line.push(board[j][i]);
+      else line.push(board[3 - j][i]);
+    }
+    const { out, gained } = slideLine(line);
+    totalGain += gained;
+    for (let j = 0; j < 4; j++) {
+      const val = out[j];
+      if (dir === "left") { if (board[i][j] !== val) moved = true; board[i][j] = val; }
+      else if (dir === "right") { if (board[i][3 - j] !== val) moved = true; board[i][3 - j] = val; }
+      else if (dir === "up") { if (board[j][i] !== val) moved = true; board[j][i] = val; }
+      else { if (board[3 - j][i] !== val) moved = true; board[3 - j][i] = val; }
+    }
+  }
+
+  if (!moved) return;
+  prevState = { board: snapshot, score: prevScore };
+  score += totalGain;
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem(STORAGE_BEST, String(bestScore));
+  }
+  addRandomTile();
+  render();
+  if (isGameOver()) {
+    document.getElementById("overlay").classList.add("show");
+  }
+}
+
+function undoMove() {
+  if (!prevState) return;
+  board = prevState.board.map(r => [...r]);
+  score = prevState.score;
+  prevState = null;
+  document.getElementById("overlay").classList.remove("show");
+  render();
+}
+
+function isGameOver() {
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (board[r][c] === 0) return false;
+      if (r < 3 && board[r][c] === board[r + 1][c]) return false;
+      if (c < 3 && board[r][c] === board[r][c + 1]) return false;
+    }
+  }
+  return true;
+}
+
+function render() {
+  document.getElementById("vScore").textContent = score;
+  document.getElementById("vBest").textContent = bestScore;
+
+  const dex = document.getElementById("dex");
+  dex.innerHTML = "";
+  TIERS.forEach(t => {
+    const item = document.createElement("div");
+    item.className = "dex-item" + (unlocked.has(t.val) ? " unlocked" : "");
+    item.innerHTML = `
+      <div class="dex-thumb">${t.img ? `<img src="${t.img}" alt="${t.name}">` : "👑"}</div>
+      <div class="dex-name">${t.name}</div>
+    `;
+    dex.appendChild(item);
+  });
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const val = board[r][c];
+      const cell = document.createElement("div");
+      if (val === 0) {
+        cell.className = "tile";
+      } else {
+        const tier = tierFor(val);
+        const cls = val >= 128 ? "t128" : `t${val}`;
+        cell.className = `tile filled ${cls}`;
+        cell.innerHTML = tier.img
+          ? `<img src="${tier.img}" alt="${tier.name}"><div class="tile-label">${tier.name}</div>`
+          : `<div class="crown-emoji">👑</div><div class="tile-label">${tier.name}</div>`;
+      }
+      grid.appendChild(cell);
+    }
+  }
+}
+
+// Touch swipe
+let sx = 0, sy = 0;
+const wrapEl = document.getElementById("boardWrap");
+wrapEl.addEventListener("touchstart", (e) => {
+  sx = e.touches[0].clientX;
+  sy = e.touches[0].clientY;
+}, { passive: true });
+
+wrapEl.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - sx;
+  const dy = e.changedTouches[0].clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? "right" : "left");
+  else move(dy > 0 ? "down" : "up");
+}, { passive: true });
+
+window.addEventListener("keydown", (e) => {
+  const map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down" };
+  if (map[e.key]) {
+    e.preventDefault();
+    move(map[e.key]);
+  }
+});
+
+setLang(currentLang);
+initGame();
+</script>
+</body>
+</html>
