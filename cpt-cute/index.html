@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Cpt가 귀여운 이유 월드컵</title>
+<style>
+  /*
+    Look exploration (own-look):
+    Refreshing sky-blue & cotton-cream fan scrapbook card:
+    soft sky (#F0F8FF) ground, crisp sky-blue (#0EA5E9) & rose-pink (#F43F5E)
+    accents, featuring Cpt's portrait and 8-round tournament cards.
+  */
+
+  :root {
+    --bg: #F2F9FF;
+    --card: #FFFFFF;
+    --sky: #0284C7;
+    --sky-soft: #E0F2FE;
+    --pink: #F43F5E;
+    --pink-soft: #FFE4E6;
+    --border: #BAE6FD;
+    --text: #1E293B;
+    --muted: #64748B;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 14% 10%, rgba(186, 230, 253, 0.55), transparent 40%),
+      radial-gradient(circle at 86% 20%, rgba(254, 205, 211, 0.4), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 470px;
+    margin: 0 auto;
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .fan-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--sky-soft);
+    color: var(--sky);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--sky);
+    color: #FFFFFF;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(23px, 6vw, 29px);
+    margin: 0 0 4px;
+    color: var(--sky);
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .round-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .round-pill {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink);
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .match-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-card {
+    width: 100%;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 16px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.08);
+    transition: transform 0.12s, border-color 0.15s;
+  }
+
+  .choice-card:active {
+    transform: scale(0.98);
+    border-color: var(--pink);
+  }
+
+  .choice-ico {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    background: var(--sky-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .choice-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .choice-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .choice-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .vs-badge {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--pink);
+  }
+
+  /* Winner Card */
+  .winner-card {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 14px 32px rgba(2, 132, 199, 0.12);
+    animation: popIn 0.3s ease;
+  }
+
+  .winner-card.show { display: block; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .win-crown {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--pink-soft);
+    color: var(--pink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .cpt-img-wrap {
+    width: 112px;
+    height: 142px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--sky-soft);
+  }
+
+  .cpt-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .win-reason {
+    font-family: var(--font-display);
+    font-size: 21px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .win-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary:active, .btn-secondary:active { transform: scale(0.98); }
+  .btn-primary { background: var(--sky); color: #FFFFFF; }
+  .btn-secondary { background: var(--sky-soft); color: var(--sky); }
+
+  .toast {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--pink);
+    min-height: 18px;
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">🐶 FAN MADE · Cpt 월드컵</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🐶 Cpt가 귀여운 이유 월드컵</h1>
+    <p id="heroSub">더 귀여운 모먼트를 골라 내 맘속 1위를 뽑아 보세요!</p>
+  </header>
+
+  <div class="round-bar" id="roundBar">
+    <div class="round-pill" id="roundPill">8강 · 1 / 4</div>
+  </div>
+
+  <div class="match-area" id="matchArea">
+    <button type="button" class="choice-card" id="cardA" onclick="pick(0)">
+      <div class="choice-ico" id="icoA">🐶</div>
+      <div class="choice-text">
+        <div class="choice-title" id="titleA"></div>
+        <div class="choice-sub" id="subA"></div>
+      </div>
+    </button>
+
+    <div class="vs-badge">VS 💖</div>
+
+    <button type="button" class="choice-card" id="cardB" onclick="pick(1)">
+      <div class="choice-ico" id="icoB">🥕</div>
+      <div class="choice-text">
+        <div class="choice-title" id="titleB"></div>
+        <div class="choice-sub" id="subB"></div>
+      </div>
+    </button>
+  </div>
+
+  <article class="winner-card" id="winnerCard">
+    <div class="win-crown" id="winCrown">👑 내가 뽑은 Cpt 귀여움 1위</div>
+    <div class="cpt-img-wrap">
+      <img id="cptImg" src="imgs/cpt.png" alt="Cpt" />
+    </div>
+    <div class="win-reason" id="winReason"></div>
+    <div class="win-sub" id="winSub"></div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="saveBtn" onclick="saveResultImg()">📸 이미지 저장</button>
+      <button type="button" class="btn-secondary" id="retryBtn" onclick="startTournament()">🔄 다시 뽑기</button>
+    </div>
+    <div class="toast" id="toastMsg"></div>
+  </article>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 월드컵이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const SESSION_LANG = "cr_cpt_cute_lang_v1";
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+
+const REASONS = [
+  {
+    ico: "🐶",
+    tKo: "본가 반려견 '공주' 얘기할 때",
+    sKo: "강아지 이야기만 나오면 목소리부터 사르르 녹음",
+    tJp: "実家の愛犬「コンジュ」の話をする時",
+    sJp: "犬の話題になると声まで一気にデレデレ"
+  },
+  {
+    ico: "🥕",
+    tKo: "당근·표고버섯 싫어할 때",
+    sKo: "공식 프로필에도 당당히 적힌 편식 모먼트",
+    tJp: "にんじん・しいたけが苦手なところ",
+    sJp: "公式プロフィールにも載っている可愛い弱点"
+  },
+  {
+    ico: "🎤",
+    tKo: "맑은 목소리로 노래 부를 때",
+    sKo: "게임할 때랑 또 다른 맑고 고운 음색 갭차이",
+    tJp: "透き通る歌声で歌う時",
+    sJp: "ゲーム中とのギャップがたまらない美声"
+  },
+  {
+    ico: "🚓",
+    tKo: "VCR GTA 경찰 삼수생 시절",
+    sKo: "실수해도 열심히 뛰어다니는 성실한 뽀짝함",
+    tJp: "VCR GTAで警察を頑張っていた姿",
+    sJp: "ドタバタしつつも一生懸命な愛おしさ"
+  },
+  {
+    ico: "🍣",
+    tKo: "좋아하는 음식에 '스시' 적었을 때",
+    sKo: "맛있는 거 앞에서는 누구보다 순수해지는 편",
+    tJp: "好きなものに「お寿司」と書くところ",
+    sJp: "美味しいものには素直すぎる可愛さ"
+  },
+  {
+    ico: "🌍",
+    tKo: "가보고 싶은 나라가 '몽골'",
+    sKo: "별안간 몽골 로망을 품은 엉뚱한 매력",
+    tJp: "行ってみたい国が「モンゴル」なところ",
+    sJp: "ふとした瞬間の天然で愛嬌ある答え"
+  },
+  {
+    ico: "💬",
+    tKo: "일본어 서툴러도 열심히 말할 때",
+    sKo: "단어 하나하나 꾹꾹 눌러 말하는 애교 가득 톤",
+    tJp: "日本語を一生懸命話すところ",
+    sJp: "言葉ひとつひとつに愛嬌があふれる話し方"
+  },
+  {
+    ico: "🫶",
+    tKo: "온화하게 헤실헤실 웃을 때",
+    sKo: "보는 사람까지 기분 좋아지는 무해한 미소",
+    tJp: "優しく穏やかに笑う時",
+    sJp: "見ているこっちまで幸せになる癒やし笑顔"
+  }
+];
+
+const UI = {
+  ko: {
+    fanBadge: "🐶 FAN MADE · Cpt 월드컵",
+    heroTitle: "🐶 Cpt가 귀여운 이유 월드컵",
+    heroSub: "더 귀여운 모먼트를 골라 내 맘속 1위를 뽑아 보세요!",
+    winCrown: "👑 내가 뽑은 Cpt 귀여움 1위",
+    saveBtn: "📸 이미지 저장",
+    retryBtn: "🔄 다시 뽑기",
+    footerNote: "팬이 만든 비공식 월드컵이며 Crazy Raccoon 공식 페이지가 아닙니다.",
+    savedToast: "결과 카드를 저장했어요! ✨",
+    round8: "8강",
+    round4: "4강",
+    round2: "결승"
+  },
+  jp: {
+    fanBadge: "🐶 FAN MADE · Cpt ワールドカップ",
+    heroTitle: "🐶 Cptが可愛い理由ワールドカップ",
+    heroSub: "より可愛いポイントを選んでマイベスト1位を決めよう！",
+    winCrown: "👑 私が選んだCptの可愛さ1位",
+    saveBtn: "📸 画像を保存",
+    retryBtn: "🔄 もう一度",
+    footerNote: "ファンによる非公式ワールドカップであり、Crazy Raccoon公式ではありません。",
+    savedToast: "結果カードを保存しました！✨",
+    round8: "準々決勝",
+    round4: "準決勝",
+    round2: "決勝"
+  }
+};
+
+let pool = [];
+let nextRound = [];
+let matchIdx = 0;
+let winner = null;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("winCrown").textContent = t.winCrown;
+  document.getElementById("saveBtn").textContent = t.saveBtn;
+  document.getElementById("retryBtn").textContent = t.retryBtn;
+  document.getElementById("footerNote").textContent = t.footerNote;
+
+  if (winner) renderWinner();
+  else renderMatch();
+}
+
+function startTournament() {
+  pool = shuffle(REASONS);
+  nextRound = [];
+  matchIdx = 0;
+  winner = null;
+  document.getElementById("toastMsg").textContent = "";
+  document.getElementById("winnerCard").classList.remove("show");
+  document.getElementById("roundBar").style.display = "flex";
+  document.getElementById("matchArea").style.display = "flex";
+  renderMatch();
+}
+
+function renderMatch() {
+  if (pool.length < 2) return;
+  const totalMatches = pool.length / 2;
+  const t = UI[currentLang];
+  const rName = pool.length === 8 ? t.round8 : pool.length === 4 ? t.round4 : t.round2;
+  document.getElementById("roundPill").textContent = pool.length === 2 ? rName : `${rName} · ${matchIdx + 1} / ${totalMatches}`;
+
+  const a = pool[matchIdx * 2];
+  const b = pool[matchIdx * 2 + 1];
+  const isKo = currentLang === "ko";
+
+  document.getElementById("icoA").textContent = a.ico;
+  document.getElementById("titleA").textContent = isKo ? a.tKo : a.tJp;
+  document.getElementById("subA").textContent = isKo ? a.sKo : a.sJp;
+
+  document.getElementById("icoB").textContent = b.ico;
+  document.getElementById("titleB").textContent = isKo ? b.tKo : b.tJp;
+  document.getElementById("subB").textContent = isKo ? b.sKo : b.sJp;
+}
+
+function pick(side) {
+  const chosen = pool[matchIdx * 2 + side];
+  nextRound.push(chosen);
+  matchIdx += 1;
+
+  if (matchIdx * 2 >= pool.length) {
+    if (nextRound.length === 1) {
+      winner = nextRound[0];
+      renderWinner();
+      return;
+    }
+    pool = nextRound;
+    nextRound = [];
+    matchIdx = 0;
+  }
+  renderMatch();
+}
+
+function renderWinner() {
+  document.getElementById("roundBar").style.display = "none";
+  document.getElementById("matchArea").style.display = "none";
+  document.getElementById("winnerCard").classList.add("show");
+
+  const isKo = currentLang === "ko";
+  document.getElementById("winReason").textContent = `${winner.ico} ${isKo ? winner.tKo : winner.tJp}`;
+  document.getElementById("winSub").textContent = isKo ? winner.sKo : winner.sJp;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function saveResultImg() {
+  if (!winner) return;
+  const isKo = currentLang === "ko";
+  const t = UI[currentLang];
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 820;
+  canvas.height = 640;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#F2F9FF";
+  ctx.fillRect(0, 0, 820, 640);
+
+  ctx.fillStyle = "#FFFFFF";
+  roundRect(ctx, 36, 36, 748, 568, 32);
+  ctx.fill();
+  ctx.strokeStyle = "#BAE6FD";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = "#0284C7";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(t.fanBadge, 410, 90);
+
+  ctx.fillStyle = "#FFE4E6";
+  roundRect(ctx, 210, 114, 400, 44, 22);
+  ctx.fill();
+  ctx.fillStyle = "#F43F5E";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText(t.winCrown, 410, 144);
+
+  const imgEl = document.getElementById("cptImg");
+  if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+    ctx.save();
+    roundRect(ctx, 325, 180, 170, 218, 22);
+    ctx.clip();
+    ctx.drawImage(imgEl, 325, 180, 170, 218);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#1E293B";
+  ctx.font = "bold 34px sans-serif";
+  ctx.fillText(`${winner.ico} ${isKo ? winner.tKo : winner.tJp}`, 410, 456);
+
+  ctx.fillStyle = "#64748B";
+  ctx.font = "22px sans-serif";
+  ctx.fillText(isKo ? winner.sKo : winner.sJp, 410, 500);
+
+  ctx.fillStyle = "#94A3B8";
+  ctx.font = "18px sans-serif";
+  ctx.fillText(t.footerNote, 410, 568);
+
+  const link = document.createElement("a");
+  link.download = "cpt-cute-winner.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  document.getElementById("toastMsg").textContent = t.savedToast;
+}
+
+setLang(currentLang);
+startTournament();
+</script>
+</body>
+</html>
