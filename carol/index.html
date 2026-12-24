@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>오늘의 CR 캐롤 추천</title>
+<style>
+  /*
+    Look exploration (own-look):
+    Cozy Christmas Eve greeting card: warm snow-cream (#FFFDF8) surface,
+    cranberry red (#B91C1C) & evergreen pine (#14532D) accents, subtle gold
+    borders (#E5D3B3), highlighting each CR member's portrait and carol.
+  */
+
+  :root {
+    --bg: #FFFDF8;
+    --card: #FFFFFF;
+    --red: #B91C1C;
+    --red-soft: #FEE2E2;
+    --pine: #14532D;
+    --pine-soft: #DCFCE7;
+    --gold: #D97706;
+    --border: #F1E3C8;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --font-display: 'Jua', 'Pretendard', sans-serif;
+    --font-body: 'Pretendard', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(254, 226, 226, 0.55), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(220, 252, 231, 0.55), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko) { word-break: keep-all; }
+
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .fan-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .lang-btn.active {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(23px, 6vw, 29px);
+    margin: 0 0 4px;
+    color: var(--pine);
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .draw-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 24px 18px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(185, 28, 28, 0.08);
+  }
+
+  .gift-ico {
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+
+  .draw-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .draw-btn {
+    width: 100%;
+    min-height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #B91C1C, #DC2626);
+    color: #FFFFFF;
+    font-family: var(--font-display);
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(185, 28, 28, 0.25);
+  }
+
+  .draw-btn:active { transform: scale(0.98); }
+
+  /* Result Card */
+  .result-card {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 14px 32px rgba(20, 83, 45, 0.1);
+    animation: popIn 0.28s ease;
+  }
+
+  .result-card.show { display: block; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .member-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--pine-soft);
+    color: var(--pine);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .member-img-wrap {
+    width: 108px;
+    height: 136px;
+    margin: 0 auto 10px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: #FFF7ED;
+  }
+
+  .member-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .member-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .song-box {
+    background: #FFF9F0;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
+  }
+
+  .song-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    background: var(--red-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .song-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .song-artist {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .yt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: #FF0000;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.2);
+  }
+
+  .yt-btn:active { transform: scale(0.98); }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary:active, .btn-secondary:active { transform: scale(0.98); }
+  .btn-primary { background: var(--pine); color: #FFFFFF; }
+  .btn-secondary { background: var(--red-soft); color: var(--red); }
+
+  .toast {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--pine);
+    min-height: 18px;
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="fan-badge" id="fanBadge">🎄 FAN MADE · CR 캐롤</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" id="btnKo" onclick="setLang('ko')">한국어</button>
+      <button type="button" class="lang-btn" id="btnJp" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 id="heroTitle">🎄 오늘의 CR 캐롤 추천</h1>
+    <p id="heroSub">CR 멤버가 크리스마스 선물처럼 노래 한 곡을 골라 드려요!</p>
+  </header>
+
+  <section class="draw-box" id="drawBox">
+    <div class="gift-ico">🎁</div>
+    <p class="draw-desc" id="drawDesc">오늘 어떤 멤버가 어떤 캐롤을 추천해 줄까요?</p>
+    <button type="button" class="draw-btn" id="drawBtn" onclick="drawCarol()">🎅 랜덤 캐롤 뽑기!</button>
+  </section>
+
+  <article class="result-card" id="resultCard">
+    <div class="member-tag" id="memberTag">🎁 오늘의 캐롤 요정</div>
+    <div class="member-img-wrap">
+      <img id="memberImg" src="" alt="" />
+    </div>
+    <div class="member-name" id="memberName"></div>
+
+    <div class="song-box">
+      <div class="song-badge" id="songBadge">🎵 오늘의 추천곡</div>
+      <div class="song-title" id="songTitle"></div>
+      <div class="song-artist" id="songArtist"></div>
+      <a class="yt-btn" id="ytLink" href="#" target="_blank" rel="noopener">▶️ 유튜브에서 듣기</a>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="saveBtn" onclick="saveResultImg()">📸 이미지 저장</button>
+      <button type="button" class="btn-secondary" id="retryBtn" onclick="drawCarol()">🔄 다시 뽑기</button>
+    </div>
+    <div class="toast" id="toastMsg"></div>
+  </article>
+
+  <footer class="footer-note" id="footerNote">
+    팬이 만든 비공식 미니앱이며 Crazy Raccoon 공식 페이지가 아닙니다.
+  </footer>
+</div>
+
+<script>
+const SESSION_LANG = "cr_carol_lang_v1";
+let currentLang = sessionStorage.getItem(SESSION_LANG) || "ko";
+
+// 24 CR members (KR 12, JP 12)
+const MEMBERS = [
+  // Korean members (12)
+  { id: "cpt", kr: true, ko: "Cpt", jp: "Cpt", img: "imgs/cpt.png" },
+  { id: "mondo", kr: true, ko: "Mondo", jp: "Mondo", img: "imgs/mondo.png" },
+  { id: "ras", kr: true, ko: "Ras", jp: "Ras", img: "imgs/ras.png" },
+  { id: "selly", kr: true, ko: "Selly", jp: "Selly", img: "imgs/selly.png" },
+  { id: "zeder", kr: true, ko: "Zeder", jp: "Zeder", img: "imgs/zeder.png" },
+  { id: "mainy", kr: true, ko: "Mainy", jp: "Mainy", img: "imgs/mainy.png" },
+  { id: "junbin", kr: true, ko: "JunBin", jp: "JunBin", img: "imgs/junbin.png" },
+  { id: "max", kr: true, ko: "MAX", jp: "MAX", img: "imgs/max.png" },
+  { id: "heesang", kr: true, ko: "HeeSang", jp: "HeeSang", img: "imgs/heesang.png" },
+  { id: "ch0r0ng", kr: true, ko: "CH0R0NG", jp: "CH0R0NG", img: "imgs/ch0r0ng.png" },
+  { id: "vigilante", kr: true, ko: "Vigilante", jp: "Vigilante", img: "imgs/vigilante.png" },
+  { id: "ans", kr: true, ko: "ANS", jp: "ANS", img: "imgs/ans.png" },
+
+  // Japanese members (12)
+  { id: "daruma", kr: false, ko: "다루마", jp: "だるまいずごっど", img: "imgs/daruma.png" },
+  { id: "arisaka", kr: false, ko: "아리사카", jp: "ありさか", img: "imgs/arisaka.png" },
+  { id: "karubi", kr: false, ko: "아카미 카루비", jp: "赤見かるび", img: "imgs/karubi.png" },
+  { id: "vanilla", kr: false, ko: "VanilLa", jp: "VanilLa", img: "imgs/vanilla.png" },
+  { id: "amatsuki", kr: false, ko: "아마츠키", jp: "天月", img: "imgs/amatsuki.png" },
+  { id: "uruca", kr: false, ko: "우루카", jp: "うるか", img: "imgs/uruca.png" },
+  { id: "jasper", kr: false, ko: "쟈스퍼", jp: "じゃすぱー", img: "imgs/jasper.png" },
+  { id: "kinako", kr: false, ko: "키나코", jp: "kinako", img: "imgs/kinako.png" },
+  { id: "francisco", kr: false, ko: "프란시스코", jp: "Francisco", img: "imgs/francisco.png" },
+  { id: "obo", kr: false, ko: "obo", jp: "obo", img: "imgs/obo.png" },
+  { id: "neth", kr: false, ko: "neth", jp: "neth", img: "imgs/neth.png" },
+  { id: "rion", kr: false, ko: "rion", jp: "rion", img: "imgs/rion.png" }
+];
+
+// Cpt-only exclusive carol
+const CPT_SPECIAL = {
+  titleKo: "미리 메리 크리스마스",
+  titleJp: "ミリー・メリー・クリスマス ( 미리 메리 크리스마스 )",
+  artistKo: "아이유 (IU) feat. 천둥",
+  artistJp: "IU (アイユー) feat. チョンドゥン",
+  ytQuery: "아이유 미리 메리 크리스마스",
+  tagKo: "💖 Cpt 전용 스페셜 캐롤",
+  tagJp: "💖 Cpt限定スペシャルキャロル"
+};
+
+// Korean carols (ONLY for Korean members, NO IU 미리 메리 크리스마스)
+const KOREAN_CAROLS = [
+  {
+    titleKo: "첫 눈 (The First Snow)",
+    titleJp: "初雪 (The First Snow)",
+    artistKo: "EXO",
+    artistJp: "EXO",
+    ytQuery: "EXO 첫 눈 The First Snow"
+  },
+  {
+    titleKo: "크리스마스니까",
+    titleJp: "クリスマスだから (크리스마스니까)",
+    artistKo: "성시경, 박효신, 이석훈, 서인국, 빅스",
+    artistJp: "ソン・シギョン, パク・ヒョシン ほか",
+    ytQuery: "성시경 박효신 크리스마스니까"
+  },
+  {
+    titleKo: "Must Have Love",
+    titleJp: "Must Have Love",
+    artistKo: "SG워너비 & 브라운아이드걸스",
+    artistJp: "SG WANNA BE & Brown Eyed Girls",
+    ytQuery: "SG워너비 브라운아이드걸스 Must Have Love"
+  },
+  {
+    titleKo: "This Christmas",
+    titleJp: "This Christmas",
+    artistKo: "태연 (TAEYEON)",
+    artistJp: "テヨン (TAEYEON)",
+    ytQuery: "태연 This Christmas"
+  },
+  {
+    titleKo: "Merry & Happy",
+    titleJp: "Merry & Happy",
+    artistKo: "TWICE (트와이스)",
+    artistJp: "TWICE",
+    ytQuery: "TWICE Merry Happy"
+  },
+  {
+    titleKo: "Snow Flower",
+    titleJp: "Snow Flower",
+    artistKo: "V (BTS) feat. Peakboy",
+    artistJp: "V (BTS) feat. Peakboy",
+    ytQuery: "V Snow Flower"
+  },
+  {
+    titleKo: "화이트 (WHITE)",
+    titleJp: "WHITE (화이트)",
+    artistKo: "다비치 (DAVICHI) feat. 박재범",
+    artistJp: "DAVICHI feat. Jay Park",
+    ytQuery: "다비치 화이트 WHITE"
+  }
+];
+
+// Global / Japanese carols (Available to JP members, and global ones also fit anyone)
+const GLOBAL_CAROLS = [
+  {
+    titleKo: "Last Christmas",
+    titleJp: "Last Christmas",
+    artistKo: "Wham!",
+    artistJp: "Wham!",
+    ytQuery: "Wham Last Christmas"
+  },
+  {
+    titleKo: "All I Want for Christmas Is You",
+    titleJp: "All I Want for Christmas Is You",
+    artistKo: "Mariah Carey",
+    artistJp: "Mariah Carey",
+    ytQuery: "Mariah Carey All I Want for Christmas Is You"
+  },
+  {
+    titleKo: "Santa Tell Me",
+    titleJp: "Santa Tell Me",
+    artistKo: "Ariana Grande",
+    artistJp: "Ariana Grande",
+    ytQuery: "Ariana Grande Santa Tell Me"
+  },
+  {
+    titleKo: "Snowman",
+    titleJp: "Snowman",
+    artistKo: "Sia",
+    artistJp: "Sia",
+    ytQuery: "Sia Snowman"
+  },
+  {
+    titleKo: "Underneath the Tree",
+    titleJp: "Underneath the Tree",
+    artistKo: "Kelly Clarkson",
+    artistJp: "Kelly Clarkson",
+    ytQuery: "Kelly Clarkson Underneath the Tree"
+  },
+  {
+    titleKo: "Mistletoe",
+    titleJp: "Mistletoe",
+    artistKo: "Justin Bieber",
+    artistJp: "Justin Bieber",
+    ytQuery: "Justin Bieber Mistletoe"
+  }
+];
+
+const JP_CAROLS = [
+  {
+    titleKo: "クリスマスソング (Christmas Song)",
+    titleJp: "クリスマスソング",
+    artistKo: "back number",
+    artistJp: "back number",
+    ytQuery: "back number クリスマスソング"
+  },
+  {
+    titleKo: "クリスマス・イブ (Christmas Eve)",
+    titleJp: "クリスマス・イブ",
+    artistKo: "야마시타 타츠로 (山下達郎)",
+    artistJp: "山下達郎",
+    ytQuery: "山下達郎 クリスマス・イブ"
+  },
+  {
+    titleKo: "silent",
+    titleJp: "silent",
+    artistKo: "SEKAI NO OWARI",
+    artistJp: "SEKAI NO OWARI",
+    ytQuery: "SEKAI NO OWARI silent"
+  },
+  {
+    titleKo: "いつかのメリークリスマス",
+    titleJp: "いつかのメリークリスマス",
+    artistKo: "B'z",
+    artistJp: "B'z",
+    ytQuery: "B'z いつかのメリークリスマス"
+  },
+  {
+    titleKo: "恋人がサンタクロース",
+    titleJp: "恋人がサンタクロース",
+    artistKo: "마츠토야 유미 (松任谷由実)",
+    artistJp: "松任谷由実",
+    ytQuery: "松任谷由実 恋人がサンタクロース"
+  },
+  {
+    titleKo: "ハピネス (Happiness)",
+    titleJp: "ハピネス",
+    artistKo: "AI",
+    artistJp: "AI",
+    ytQuery: "AI ハピネス"
+  }
+];
+
+const UI = {
+  ko: {
+    fanBadge: "🎄 FAN MADE · CR 캐롤",
+    heroTitle: "🎄 오늘의 CR 캐롤 추천",
+    heroSub: "CR 멤버가 크리스마스 선물처럼 노래 한 곡을 골라 드려요!",
+    drawDesc: "오늘 어떤 멤버가 어떤 캐롤을 추천해 줄까요?",
+    drawBtn: "🎅 랜덤 캐롤 뽑기!",
+    memberTag: "🎁 오늘의 캐롤 요정",
+    songBadge: "🎵 오늘의 추천곡",
+    ytBtn: "▶️ 유튜브에서 듣기",
+    saveBtn: "📸 이미지 저장",
+    retryBtn: "🔄 다시 뽑기",
+    footerNote: "팬이 만든 비공식 미니앱이며 Crazy Raccoon 공식 페이지가 아닙니다.",
+    savedToast: "결과 카드를 저장했어요! 🎄"
+  },
+  jp: {
+    fanBadge: "🎄 FAN MADE · CR キャロル",
+    heroTitle: "🎄 今日のCRクリスマス曲",
+    heroSub: "CRメンバーがクリスマスプレゼントに1曲おすすめします！",
+    drawDesc: "今日はどのメンバーがどんな曲を届けてくれるかな？",
+    drawBtn: "🎅 ランダムで引く！",
+    memberTag: "🎁 今日のキャロル担当",
+    songBadge: "🎵 今日のおすすめ曲",
+    ytBtn: "▶️ YouTubeで聴く",
+    saveBtn: "📸 画像を保存",
+    retryBtn: "🔄 もう一度引く",
+    footerNote: "ファンによる非公式ミニアプリであり、Crazy Raccoon公式ではありません。",
+    savedToast: "結果カードを保存しました！🎄"
+  }
+};
+
+let lastResult = null;
+
+function setLang(lang) {
+  currentLang = lang;
+  sessionStorage.setItem(SESSION_LANG, lang);
+  document.documentElement.lang = lang === "ko" ? "ko" : "ja";
+  document.getElementById("btnKo").classList.toggle("active", lang === "ko");
+  document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+
+  const t = UI[lang];
+  document.getElementById("fanBadge").textContent = t.fanBadge;
+  document.getElementById("heroTitle").textContent = t.heroTitle;
+  document.getElementById("heroSub").textContent = t.heroSub;
+  document.getElementById("drawDesc").textContent = t.drawDesc;
+  document.getElementById("drawBtn").textContent = t.drawBtn;
+  document.getElementById("memberTag").textContent = t.memberTag;
+  document.getElementById("ytLink").textContent = t.ytBtn;
+  document.getElementById("saveBtn").textContent = t.saveBtn;
+  document.getElementById("retryBtn").textContent = t.retryBtn;
+  document.getElementById("footerNote").textContent = t.footerNote;
+
+  if (lastResult) renderResult();
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function drawCarol() {
+  const member = pickRandom(MEMBERS);
+  let song;
+
+  if (member.id === "cpt") {
+    // Cpt exclusively has IU - 미리 메리 크리스마스 (weighted 50% + Korean/Global carols)
+    if (Math.random() < 0.5) {
+      song = CPT_SPECIAL;
+    } else {
+      song = pickRandom([...KOREAN_CAROLS, ...GLOBAL_CAROLS]);
+    }
+  } else if (member.kr) {
+    // Other Korean members: Korean carols + Global carols (NEVER IU 미리 메리 크리스마스)
+    song = pickRandom([...KOREAN_CAROLS, ...GLOBAL_CAROLS]);
+  } else {
+    // Japanese members: Japanese carols + Global carols (NEVER Korean carols)
+    song = pickRandom([...JP_CAROLS, ...GLOBAL_CAROLS]);
+  }
+
+  lastResult = { member, song };
+  document.getElementById("toastMsg").textContent = "";
+  document.getElementById("drawBox").style.display = "none";
+  document.getElementById("resultCard").classList.add("show");
+  renderResult();
+}
+
+function renderResult() {
+  const { member, song } = lastResult;
+  const isKo = currentLang === "ko";
+  const t = UI[currentLang];
+
+  const imgEl = document.getElementById("memberImg");
+  imgEl.src = member.img;
+  imgEl.alt = isKo ? member.ko : member.jp;
+
+  document.getElementById("memberName").textContent = isKo ? member.ko : member.jp;
+  document.getElementById("songBadge").textContent = song.tagKo ? (isKo ? song.tagKo : song.tagJp) : t.songBadge;
+  document.getElementById("songTitle").textContent = isKo ? song.titleKo : song.titleJp;
+  document.getElementById("songArtist").textContent = isKo ? song.artistKo : song.artistJp;
+
+  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(song.ytQuery)}`;
+  document.getElementById("ytLink").href = ytUrl;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function saveResultImg() {
+  if (!lastResult) return;
+  const { member, song } = lastResult;
+  const isKo = currentLang === "ko";
+  const t = UI[currentLang];
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 820;
+  canvas.height = 660;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#FFFDF8";
+  ctx.fillRect(0, 0, 820, 660);
+
+  ctx.fillStyle = "#FFFFFF";
+  roundRect(ctx, 36, 36, 748, 588, 32);
+  ctx.fill();
+  ctx.strokeStyle = "#F1E3C8";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = "#B91C1C";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(t.fanBadge, 410, 90);
+
+  const imgEl = document.getElementById("memberImg");
+  if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+    ctx.save();
+    roundRect(ctx, 330, 118, 160, 200, 20);
+    ctx.clip();
+    ctx.drawImage(imgEl, 330, 118, 160, 200);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#1F2937";
+  ctx.font = "bold 32px sans-serif";
+  ctx.fillText(isKo ? member.ko : member.jp, 410, 362);
+
+  ctx.fillStyle = "#FFF9F0";
+  roundRect(ctx, 90, 392, 640, 152, 22);
+  ctx.fill();
+  ctx.strokeStyle = "#F1E3C8";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#B91C1C";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText(song.tagKo ? (isKo ? song.tagKo : song.tagJp) : t.songBadge, 410, 434);
+
+  ctx.fillStyle = "#1F2937";
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText(isKo ? song.titleKo : song.titleJp, 410, 480);
+
+  ctx.fillStyle = "#6B7280";
+  ctx.font = "22px sans-serif";
+  ctx.fillText(isKo ? song.artistKo : song.artistJp, 410, 518);
+
+  ctx.fillStyle = "#9CA3AF";
+  ctx.font = "18px sans-serif";
+  ctx.fillText(t.footerNote, 410, 594);
+
+  const link = document.createElement("a");
+  link.download = `cr-carol-${member.id}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+
+  document.getElementById("toastMsg").textContent = t.savedToast;
+}
+
+setLang(currentLang);
+</script>
+</body>
+</html>
