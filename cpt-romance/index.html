@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Cpt와의 설레는 하루 ♥</title>
+<style>
+  :root {
+    --bg-deep: #120d16;
+    --panel: rgba(20, 14, 26, 0.86);
+    --panel-border: rgba(255, 138, 174, 0.35);
+    --accent: #ff5c8a;
+    --accent-soft: #ff9ebb;
+    --gold: #ffd166;
+    --text: #fff7fa;
+    --muted: #cbb8c4;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #140e1a;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Dynamic Scene Background */
+  .stage-bg {
+    position: absolute;
+    inset: 0;
+    transition: background 0.9s ease;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .stage-bg.scene-lounge {
+    background: radial-gradient(circle at 50% 25%, #3a2342 0%, #1a1124 60%, #0d0812 100%);
+  }
+  .stage-bg.scene-sushi {
+    background: radial-gradient(circle at 50% 25%, #4a2820 0%, #261412 60%, #120909 100%);
+  }
+  .stage-bg.scene-street {
+    background: radial-gradient(circle at 50% 20%, #1f3356 0%, #111b33 58%, #090d1a 100%);
+  }
+  .stage-bg.scene-studio {
+    background: radial-gradient(circle at 50% 25%, #361d3b 0%, #1b1024 62%, #0c0711 100%);
+  }
+  .stage-bg.scene-tree {
+    background: radial-gradient(circle at 50% 22%, #4a1e38 0%, #1d1226 58%, #0a0610 100%);
+  }
+
+  /* Ambient particles */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    background: rgba(255, 240, 248, 0.65);
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+    15% { opacity: 0.85; }
+    85% { opacity: 0.85; }
+    100% { transform: translateY(105vh) translateX(24px); opacity: 0; }
+  }
+
+  /* Top HUD */
+  .hud {
+    position: relative;
+    z-index: 10;
+    padding: calc(10px + var(--safe-top)) 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(12, 8, 16, 0.88) 0%, rgba(12, 8, 16, 0) 100%);
+  }
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .chapter-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .affection-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .affection-heart {
+    font-size: 15px;
+    transition: transform 0.25s ease;
+  }
+  .affection-heart.pop {
+    transform: scale(1.38);
+  }
+  .affection-bar {
+    width: 98px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .affection-fill {
+    height: 100%;
+    width: 30%;
+    background: linear-gradient(90deg, #ff7aa2, #ff3d71);
+    border-radius: 999px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .affection-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffdbe6;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(25, 17, 34, 0.72);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Sprite Stage */
+  .sprite-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 4px 16px 0;
+    pointer-events: none;
+  }
+  .sprite-wrap {
+    position: relative;
+    height: 100%;
+    max-height: 410px;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+  }
+  /* Official illustration kept 100% undistorted */
+  .cpt-sprite {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .cpt-sprite.hidden-sprite {
+    display: none;
+  }
+  .sprite-wrap.duo .cpt-sprite {
+    max-width: 48%;
+  }
+  .mood-bubble {
+    position: absolute;
+    top: 8%;
+    right: 16%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #2b1824;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .mood-bubble.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Affection delta toast */
+  .delta-toast {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  .delta-toast.plus {
+    background: linear-gradient(135deg, #ff5c8a, #ff85a9);
+    color: #fff;
+  }
+  .delta-toast.minus {
+    background: #3a3247;
+    color: #e4d8eb;
+  }
+  .delta-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Dialogue & Choices Area */
+  .bottom-ui {
+    position: relative;
+    z-index: 12;
+    padding: 0 12px calc(14px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choices-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 146, 182, 0.45);
+    background: rgba(34, 21, 44, 0.92);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .choice-btn:active {
+    transform: scale(0.985);
+    background: rgba(255, 92, 138, 0.26);
+    border-color: var(--accent);
+  }
+  .choice-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 92, 138, 0.25);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .dialogue-box {
+    position: relative;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 16px 16px 18px;
+    min-height: 142px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+  }
+  .speaker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .speaker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .speaker-cpt {
+    background: linear-gradient(135deg, #ff4d7e, #ff7aa2);
+    color: #fff;
+  }
+  .speaker-mondo {
+    background: linear-gradient(135deg, #4b6cb7, #7b4397);
+    color: #fff;
+  }
+  .speaker-me {
+    background: rgba(130, 177, 255, 0.22);
+    border: 1px solid rgba(130, 177, 255, 0.45);
+    color: #d6e7ff;
+  }
+  .speaker-nar {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+  }
+  .tap-hint {
+    font-size: 12px;
+    color: var(--accent-soft);
+    font-weight: 600;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+  .dialogue-text {
+    font-size: 16px;
+    line-height: 1.58;
+    color: var(--text);
+    word-break: keep-all;
+    min-height: 76px;
+  }
+
+  /* Overlay Screens (Title & Ending) */
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: radial-gradient(circle at 50% 22%, #3a1d39 0%, #160d1c 62%, #0c0710 100%);
+    padding: calc(20px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .overlay-screen.hidden { display: none; }
+
+  .title-hero {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .title-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 92, 138, 0.2);
+    border: 1px solid rgba(255, 138, 174, 0.45);
+    color: var(--accent-soft);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .title-main {
+    margin: 0;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 28px;
+    line-height: 1.25;
+    color: #fff;
+    text-shadow: 0 4px 18px rgba(255, 92, 138, 0.4);
+  }
+  .title-sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 340px;
+  }
+  .title-img-box {
+    width: 100%;
+    height: 215px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+  .title-img-box img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  }
+
+  .card-box {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .input-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-soft);
+  }
+  .name-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 146, 182, 0.4);
+    background: rgba(15, 10, 20, 0.78);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 14px;
+    outline: none;
+  }
+  .name-input:focus {
+    border-color: var(--accent);
+  }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 50px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff4d7e, #ff7aa2);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(255, 77, 126, 0.38);
+  }
+  .primary-btn:active { transform: scale(0.985); }
+
+  .secondary-btn {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ending-collection {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .collection-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .ending-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .ending-chip {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #8c7b88;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ending-chip.unlocked {
+    background: rgba(255, 92, 138, 0.18);
+    border-color: rgba(255, 138, 174, 0.45);
+    color: #ffe6ee;
+  }
+
+  /* Ending Card */
+  .ending-card {
+    width: 100%;
+    background: linear-gradient(160deg, rgba(46, 22, 46, 0.9), rgba(20, 12, 26, 0.95));
+    border: 1px solid rgba(255, 146, 182, 0.45);
+    border-radius: 20px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  }
+  .ending-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.18);
+    border: 1px solid rgba(255, 209, 102, 0.45);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ending-title {
+    margin: 0;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 22px;
+    line-height: 1.3;
+    color: #fff;
+  }
+  .ending-img {
+    height: 185px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .ending-img img {
+    max-width: 46%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .ending-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #f3e6ee;
+    word-break: keep-all;
+  }
+  .ending-stat {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-soft);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="stageBg" class="stage-bg scene-lounge"></div>
+  <div id="particles" class="particles"></div>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div id="chapterTag" class="chapter-tag">12월 24일 · CR 라운지 앞</div>
+      <div class="affection-wrap">
+        <span id="affHeart" class="affection-heart">💖</span>
+        <div class="affection-bar"><div id="affFill" class="affection-fill"></div></div>
+        <span id="affNum" class="affection-num">30%</span>
+      </div>
+    </div>
+    <div class="hud-btns">
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="효과음 토글">🔊</button>
+      <button id="homeBtn" class="icon-btn" type="button">처음</button>
+    </div>
+  </header>
+
+  <!-- Character Sprite Stage -->
+  <main class="sprite-stage">
+    <div id="spriteWrap" class="sprite-wrap">
+      <img id="cptSprite" class="cpt-sprite" src="imgs/cpt.png" alt="Cpt 공식 일러스트">
+      <img id="mondoSprite" class="cpt-sprite hidden-sprite" src="imgs/mondo.png" alt="Mondo 공식 일러스트">
+      <div id="moodBubble" class="mood-bubble">✨</div>
+    </div>
+    <div id="deltaToast" class="delta-toast plus">+15 ♥</div>
+  </main>
+
+  <!-- Dialogue & Choices -->
+  <section class="bottom-ui">
+    <div id="choicesBox" class="choices-box"></div>
+    <div id="dialogueBox" class="dialogue-box">
+      <div>
+        <div class="speaker-row">
+          <span id="speakerBadge" class="speaker-badge speaker-cpt">Cpt</span>
+          <span id="tapHint" class="tap-hint">터치해서 다음 ▶</span>
+        </div>
+        <div id="dialogueText" class="dialogue-text"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Title Screen -->
+  <div id="titleScreen" class="overlay-screen">
+    <div class="title-hero">
+      <span class="title-pill">🎄 크리스마스 이브 특별편</span>
+      <h1 class="title-main">Cpt와의 설레는 하루 ♥</h1>
+      <p class="title-sub">눈 내리는 12월 24일, 우연히 마주친 Cpt와 보내는 도쿄의 하루. 선택에 따라 4가지 엔딩이 열립니다.</p>
+    </div>
+
+    <div class="title-img-box">
+      <img src="imgs/cpt.png" alt="Cpt 공식 일러스트">
+    </div>
+
+    <div class="card-box">
+      <label class="input-label" for="playerNameInput">플레이어 이름</label>
+      <input id="playerNameInput" class="name-input" type="text" maxlength="12" placeholder="예진" value="예진">
+      <button id="startBtn" class="primary-btn" type="button">이야기 시작하기 💖</button>
+    </div>
+
+    <div class="ending-collection">
+      <div class="collection-title">
+        <span>수집한 엔딩 도감</span>
+        <span id="collectionCount">0 / 4</span>
+      </div>
+      <div id="endingChips" class="ending-chips"></div>
+    </div>
+  </div>
+
+  <!-- Ending Screen -->
+  <div id="endingScreen" class="overlay-screen hidden">
+    <div style="width:100%; display:flex; flex-direction:column; gap:12px; margin:auto 0;">
+      <div class="ending-card">
+        <span id="endingBadge" class="ending-badge">TRUE ENDING</span>
+        <h2 id="endingTitle" class="ending-title">엔딩 제목</h2>
+        <div class="ending-img">
+          <img src="imgs/cpt.png" alt="Cpt 공식 일러스트">
+          <img src="imgs/mondo.png" alt="Mondo 공식 일러스트">
+        </div>
+        <p id="endingDesc" class="ending-desc"></p>
+        <div id="endingStat" class="ending-stat">최종 호감도 100%</div>
+      </div>
+
+      <button id="replayBtn" class="primary-btn" type="button">다시 플레이하기 🔄</button>
+      <button id="toTitleBtn" class="secondary-btn" type="button">타이틀 · 엔딩 도감 보기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_ENDINGS = "cpt_romance_endings_v1";
+  const STORAGE_NAME = "cpt_romance_player_name_v1";
+
+  const ENDINGS = {
+    true: {
+      id: "true",
+      badge: "💖 TRUE MONDO × CPT ENDING",
+      title: "사실 몬도 형이랑 약속이 있었어요…♥",
+      chip: "💖 몬도×Cpt 트루",
+      desc: "분위기를 다 잡았더니 자정 1분 전 몬도가 등장! \"cpt~ 기다렸어?\" 한마디에 Cpt가 환하게 웃으며 몬도의 손을 꼭 잡았다. \"아, 오늘 {name} 씨랑 연습한 덕분에 고백 성공할 듯! 고마워요~\" 그렇게 둘은 손잡고 사라졌다…!"
+    },
+    sweet: {
+      id: "sweet",
+      badge: "🍣 SWEET MONDO × CPT ENDING",
+      title: "야 Cpt, 우리 스시 또 먹으러 가자!",
+      chip: "🍣 몬도×Cpt 스윗",
+      desc: "트리 앞에서 갑자기 나타난 몬도가 자연스럽게 Cpt 어깨에 팔을 둘렀다. \"{name} 씨, 오늘 Cpt 잘 챙겨 줘서 고마워~ 애는 이제 내가 데려갈게!\" 둘이 다정하게 눈 맞으며 밤거리로 걸어가는 걸 멍하니 바라보았다."
+    },
+    friend: {
+      id: "friend",
+      badge: "🎮 DUO MONDO × CPT ENDING",
+      title: "형! 기다렸잖아요, 얼른 같이 가요!",
+      chip: "🎮 몬도×Cpt 듀오",
+      desc: "몬도가 \"cpt, 아직 안 끝났어?\" 하고 부르자마자 Cpt 얼굴이 환해졌다. \"아 맞다, 형이랑 크리스마스 같이 보내기로 했지! {name} 씨, 먼저 갈게요 메리 크리스마스!\" 둘이 찰떡같이 붙어서 떠나 버렸다."
+    },
+    awkward: {
+      id: "awkward",
+      badge: "🥕 COMIC MONDO × CPT ENDING",
+      title: "몬도 형, 이 사람이 나 당근 먹으래…",
+      chip: "🥕 몬도×Cpt 코믹",
+      desc: "때마침 나타난 몬도 뒤로 쏙 숨는 Cpt. \"몬도 형, {name} 씨가 나 당근 먹으래서 무서웠어…\" 몬도가 피식 웃으며 Cpt를 감쌌다. \"야, 우리 Cpt 당근 못 먹어. 가자, 내가 맛있는 스시 사 줄게!\" 둘만의 세계가 완성되었다."
+    }
+  };
+
+  function getStory(name) {
+    return {
+      c1_start: {
+        bg: "scene-lounge",
+        chapter: "Ch.1 · 12월 24일 오후, CR 라운지 앞",
+        lines: [
+          { sp: "nar", sprite: false, text: "하얀 눈이 흩날리는 크리스마스이브 오후. 볼일을 마치고 거리를 걷던 {name}의 앞에 낯익은 빨간 머리가 보인다." },
+          { sp: "cpt", mood: "✨", text: "어? {name} 씨 아니에요? 이런 추운 날에 여기서 마주치다니 진짜 신기하네요!" },
+          { sp: "me", text: "우와, Cpt! 연습 끝난 거예요? 손 엄청 시려 보이는데." },
+          { sp: "cpt", mood: "😳", text: "아, 방금 편의점에서 따뜻한 옥수수수염차 하나 뽑았는데… 잠깐만요, 이거라도 먼저 잡고 있어요." }
+        ],
+        choices: [
+          { text: "고마워요! 손 녹이면서 같이 잠깐 걸을래요?", delta: 15, mood: "💕", next: "c1_walk" },
+          { text: "혹시 방송 가야 해서 바쁜 거 아니에요?", delta: 8, mood: "😊", next: "c1_busy" },
+          { text: "에이, 추운데 그냥 빨리 집 들어가셔야죠!", delta: -5, mood: "💦", next: "c1_cold" }
+        ]
+      },
+      c1_walk: {
+        bg: "scene-lounge",
+        chapter: "Ch.1 · CR 라운지 앞",
+        lines: [
+          { sp: "cpt", mood: "💖", text: "좋아요! 안 그래도 오늘 이브인데 혼자 밥 먹기 좀 심심했거든요. 마침 잘 만났다." },
+          { sp: "cpt", mood: "✨", text: "{name} 씨, 혹시 저녁 아직 안 드셨으면 저랑 같이 맛있는 거 먹으러 갈래요?" }
+        ],
+        nextNode: "c2_start"
+      },
+      c1_busy: {
+        bg: "scene-lounge",
+        chapter: "Ch.1 · CR 라운지 앞",
+        lines: [
+          { sp: "cpt", mood: "😊", text: "오늘은 스케줄 다 끝났어요! {name} 씨만 괜찮으면 저녁 같이 먹으면서 얘기하고 싶은데, 시간 돼요?" }
+        ],
+        nextNode: "c2_start"
+      },
+      c1_cold: {
+        bg: "scene-lounge",
+        chapter: "Ch.1 · CR 라운지 앞",
+        lines: [
+          { sp: "cpt", mood: "💦", text: "아, 그렇긴 한데… 모처럼 만났는데 그냥 헤어지긴 좀 아쉽잖아요. 따뜻한 거라도 먹으러 가실래요?" }
+        ],
+        nextNode: "c2_start"
+      },
+
+      c2_start: {
+        bg: "scene-sushi",
+        chapter: "Ch.2 · 따뜻한 도쿄 스시집",
+        lines: [
+          { sp: "nar", sprite: true, text: "따뜻한 조명이 켜진 아담한 스시집. Cpt가 메뉴판을 보더니 눈을 반짝인다." },
+          { sp: "cpt", mood: "🍣", text: "저 스시 진짜 좋아하거든요! 특히 연어랑 참치. {name} 씨는 무슨 초밥 제일 좋아해요?" },
+          { sp: "nar", sprite: true, text: "잠시 뒤 나온 모둠 정식. 그런데 곁들임 샐러드와 국물에 큼직한 당근과 표고버섯이 올라와 있다…! Cpt의 표정이 살짝 멈춘다." }
+        ],
+        choices: [
+          { text: "당근이랑 표고버섯은 제가 좋아해서 다 먹을게요! (자연스럽게 덜어 온다)", delta: 25, mood: "💖", next: "c2_save" },
+          { text: "여기 연어 진짜 맛있겠다! 얼른 한 점 드셔 보세요.", delta: 10, mood: "🍣", next: "c2_salmon" },
+          { text: "편식하면 안 되죠~ 당근도 몸에 좋으니 한 입 먹어 봐요!", delta: -15, mood: "😨", next: "c2_carrot" }
+        ]
+      },
+      c2_save: {
+        bg: "scene-sushi",
+        chapter: "Ch.2 · 따뜻한 도쿄 스시집",
+        lines: [
+          { sp: "cpt", mood: "💘", text: "어… 어떻게 알았어요?! 저 사실 당근이랑 표고버섯 진짜 못 먹는데… {name} 씨 완전 센스 천재 아니에요?" },
+          { sp: "cpt", mood: "😊", text: "헤헤, 덕분에 오늘 스시 두 배로 맛있게 먹겠네요. 고마워요!" }
+        ],
+        nextNode: "c3_start"
+      },
+      c2_salmon: {
+        bg: "scene-sushi",
+        chapter: "Ch.2 · 따뜻한 도쿄 스시집",
+        lines: [
+          { sp: "cpt", mood: "🍣", text: "음~ 역시 스시는 배신하지 않아요. {name} 씨도 이거 드셔 보세요, 입에서 녹아요!" }
+        ],
+        nextNode: "c3_start"
+      },
+      c2_carrot: {
+        bg: "scene-sushi",
+        chapter: "Ch.2 · 따뜻한 도쿄 스시집",
+        lines: [
+          { sp: "cpt", mood: "😨", text: "으윽… 당근은 진짜 무리예요… 눈 감고 먹어도 맛있는 게 아닌 걸요… (시무룩)" }
+        ],
+        nextNode: "c3_start"
+      },
+
+      c3_start: {
+        bg: "scene-street",
+        chapter: "Ch.3 · 반짝이는 일루미네이션 거리",
+        lines: [
+          { sp: "nar", sprite: true, text: "식사를 마치고 나온 거리에는 크리스마스 일루미네이션이 환하게 빛나고 있다." },
+          { sp: "cpt", mood: "🐶", text: "어! 저기 강아지 봐요, 완전 귀엽다…! 저도 본가에 '공주'라는 강아지 키우거든요. 보면 볼수록 힐링돼요." },
+          { sp: "cpt", mood: "✨", text: "가끔은 이런 복잡한 도시 말고, 별이 엄청 많이 보이는 곳으로 훌쩍 떠나고 싶을 때도 있어요. 예전부터 몽골에 꼭 한번 가보고 싶었거든요." }
+        ],
+        choices: [
+          { text: "몽골 밤하늘 은하수 진짜 예쁠 것 같아요! 언젠가 같이 보러 갈래요?", delta: 20, mood: "💖", next: "c3_mongol" },
+          { text: "공주 사진도 보여 주세요! 얼마나 귀여울지 궁금해요.", delta: 12, mood: "🐶", next: "c3_dog" },
+          { text: "몽골은 너무 춥지 않을까요? 전 그냥 따뜻한 집이 좋아요.", delta: 0, mood: "🙂", next: "c3_home" }
+        ]
+      },
+      c3_mongol: {
+        bg: "scene-street",
+        chapter: "Ch.3 · 일루미네이션 거리",
+        lines: [
+          { sp: "cpt", mood: "😳", text: "같이요…? 크흠, 그, 그렇죠! {name} 씨랑 같이 가면 밤새 별 구경하느라 잠도 안 올 것 같은데요." }
+        ],
+        nextNode: "c4_start"
+      },
+      c3_dog: {
+        bg: "scene-street",
+        chapter: "Ch.3 · 일루미네이션 거리",
+        lines: [
+          { sp: "cpt", mood: "🐶", text: "잠깐만요, 제 폰에 공주 사진 한 백 장은 있어요! 자, 이거 보세요. 귀엽죠?" }
+        ],
+        nextNode: "c4_start"
+      },
+      c3_home: {
+        bg: "scene-street",
+        chapter: "Ch.3 · 일루미네이션 거리",
+        lines: [
+          { sp: "cpt", mood: "🙂", text: "하하, 확실히 겨울엔 이불 속이 최고긴 하죠. 그래도 언젠가 기회 되면 꼭 가보고 싶어요." }
+        ],
+        nextNode: "c4_start"
+      },
+
+      c4_start: {
+        bg: "scene-studio",
+        chapter: "Ch.4 · 조용한 밤의 작업실",
+        lines: [
+          { sp: "nar", sprite: true, text: "눈발이 거세져 잠깐 들른 Cpt의 개인 작업실. 따뜻한 코코아를 한 잔씩 나누어 마시니 긴장이 사르르 녹는다." },
+          { sp: "cpt", mood: "🎵", text: "크리스마스라서 그런가, 오늘따라 자꾸 캐롤이 흥얼거려지네요. {name} 씨, 혹시 신청곡 있어요?" }
+        ],
+        choices: [
+          { text: "Cpt 목소리 진짜 맑아서 좋아요. 짧게 한 소절만 불러 줄래요?", delta: 20, mood: "🎵", next: "c4_sing" },
+          { text: "아이유 '미리 메리 크리스마스' 들으면서 잠깐 쉬어요!", delta: 15, mood: "💖", next: "c4_iu" },
+          { text: "노래보다 여기서 게임 한 판 같이 하면 재밌겠다!", delta: 8, mood: "🎮", next: "c4_game" }
+        ]
+      },
+      c4_sing: {
+        bg: "scene-studio",
+        chapter: "Ch.4 · 조용한 밤의 작업실",
+        lines: [
+          { sp: "cpt", mood: "😳", text: "직접 앞에서 부르려니까 조금 부끄럽지만… {name} 씨가 듣고 싶다고 하면 불러야죠." },
+          { sp: "nar", sprite: true, text: "맑고 부드러운 노랫소리가 작은 작업실을 가득 채운다. 눈이 마주치자 Cpt가 살짝 미소 지었다." }
+        ],
+        nextNode: "c5_start"
+      },
+      c4_iu: {
+        bg: "scene-studio",
+        chapter: "Ch.4 · 조용한 밤의 작업실",
+        lines: [
+          { sp: "cpt", mood: "💖", text: "오! 저도 그 노래 엄청 좋아해요. 오늘 이브 분위기에 딱이네요. 같이 들어요!" }
+        ],
+        nextNode: "c5_start"
+      },
+      c4_game: {
+        bg: "scene-studio",
+        chapter: "Ch.4 · 조용한 밤의 작업실",
+        lines: [
+          { sp: "cpt", mood: "🎮", text: "오, 승부욕 있으시네요! 좋아요, 대신 제가 이기면 내일도 저랑 놀아 주기예요?" }
+        ],
+        nextNode: "c5_start"
+      },
+
+      c5_start: {
+        bg: "scene-tree",
+        chapter: "Ch.5 · 자정 직전, 대형 크리스마스 트리 앞",
+        lines: [
+          { sp: "nar", sprite: true, text: "어느새 밤 11시 55분. 작업실 앞 광장의 커다란 크리스마스 트리 아래에서 발걸음이 멈췄다." },
+          { sp: "cpt", mood: "✨", text: "벌써 크리스마스가 5분밖에 안 남았어요. 오늘 {name} 씨 덕분에 정말 꿈같은 이브였어요." },
+          { sp: "cpt", mood: "😳", text: "저기, {name} 씨. 마지막으로 하나만 물어봐도 될까요?" }
+        ],
+        choices: [
+          { text: "응, 뭐든지 말해 봐요. 나도 오늘 Cpt랑 있어서 너무 행복했어.", delta: 15, mood: "💘", next: "c5_mondo" },
+          { text: "우리 다음에도 이렇게 시간 맞춰서 만날래요?", delta: 8, mood: "💕", next: "c5_mondo" },
+          { text: "오늘 수고했어요! 메리 크리스마스!", delta: 0, mood: "🎄", next: "c5_mondo" }
+        ]
+      },
+
+      c5_mondo: {
+        bg: "scene-tree",
+        chapter: "Ch.5 · 자정, 뜻밖의 난입…?!",
+        lines: [
+          { sp: "cpt", mood: "😳", text: "저기… 사실 오늘 {name} 씨랑 같이 다니면서 진짜 큰 용기를 얻었거든요. 이제 말해야 할 것 같아요." },
+          { sp: "nar", sprite: true, mondo: true, text: "바로 그때, 트리 뒤쪽에서 익숙한 목소리가 들려온다!" },
+          { sp: "mondo", sprite: true, mondo: true, mood: "✨", text: "어? Cpt, 여기 있었네. 아까부터 연락했는데 왜 안 받아~ 추운데 빨리 가자." },
+          { sp: "cpt", sprite: true, mondo: true, mood: "💖", text: "아, 몬도 형! 금방 가요!! …저기 {name} 씨, 사실 저 오늘 이브 약속이…!" }
+        ],
+        nextNode: "ending_check"
+      }
+    };
+  }
+
+  // State
+  let playerName = localStorage.getItem(STORAGE_NAME) || "예진";
+  let affection = 30;
+  let currentNodeId = "c1_start";
+  let lineIndex = 0;
+  let typingTimer = null;
+  let isTyping = false;
+  let currentFullText = "";
+  let soundOn = true;
+  let storyMap = {};
+
+  // Elements
+  const stageBg = document.getElementById("stageBg");
+  const chapterTag = document.getElementById("chapterTag");
+  const affHeart = document.getElementById("affHeart");
+  const affFill = document.getElementById("affFill");
+  const affNum = document.getElementById("affNum");
+  const spriteWrap = document.getElementById("spriteWrap");
+  const cptSprite = document.getElementById("cptSprite");
+  const mondoSprite = document.getElementById("mondoSprite");
+  const moodBubble = document.getElementById("moodBubble");
+  const deltaToast = document.getElementById("deltaToast");
+  const choicesBox = document.getElementById("choicesBox");
+  const dialogueBox = document.getElementById("dialogueBox");
+  const speakerBadge = document.getElementById("speakerBadge");
+  const tapHint = document.getElementById("tapHint");
+  const dialogueText = document.getElementById("dialogueText");
+  const titleScreen = document.getElementById("titleScreen");
+  const endingScreen = document.getElementById("endingScreen");
+  const playerNameInput = document.getElementById("playerNameInput");
+  const soundBtn = document.getElementById("soundBtn");
+
+  // Snow particles
+  const particles = document.getElementById("particles");
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement("div");
+    f.className = "flake";
+    const size = 2 + Math.random() * 4;
+    f.style.width = size + "px";
+    f.style.height = size + "px";
+    f.style.left = (Math.random() * 100) + "%";
+    f.style.animationDuration = (5 + Math.random() * 6) + "s";
+    f.style.animationDelay = (-Math.random() * 10) + "s";
+    particles.appendChild(f);
+  }
+
+  function playTone(freq, dur, type = "sine", vol = 0.05) {
+    if (!soundOn) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      if (!window._cptAudioCtx) window._cptAudioCtx = new AudioCtx();
+      const ctx = window._cptAudioCtx;
+      if (ctx.state === "suspended") ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function formatText(t) {
+    return t.replaceAll("{name}", playerName);
+  }
+
+  function updateAffection(delta) {
+    affection = Math.max(0, Math.min(100, affection + delta));
+    affFill.style.width = affection + "%";
+    affNum.textContent = affection + "%";
+    if (delta !== 0) {
+      affHeart.classList.add("pop");
+      setTimeout(() => affHeart.classList.remove("pop"), 280);
+      deltaToast.textContent = delta > 0 ? `+${delta} ♥` : `${delta} 💔`;
+      deltaToast.className = "delta-toast " + (delta > 0 ? "plus" : "minus") + " show";
+      setTimeout(() => deltaToast.classList.remove("show"), 1100);
+      if (delta > 0) {
+        playTone(660, 0.12, "triangle", 0.06);
+        setTimeout(() => playTone(880, 0.18, "triangle", 0.06), 90);
+      } else {
+        playTone(240, 0.18, "sine", 0.05);
+      }
+    }
+  }
+
+  function showMood(emoji) {
+    if (!emoji) {
+      moodBubble.classList.remove("show");
+      return;
+    }
+    moodBubble.textContent = emoji;
+    moodBubble.classList.add("show");
+  }
+
+  function renderNode(nodeId) {
+    if (nodeId === "ending_check") {
+      showEnding();
+      return;
+    }
+    currentNodeId = nodeId;
+    lineIndex = 0;
+    const node = storyMap[nodeId];
+    stageBg.className = "stage-bg " + node.bg;
+    chapterTag.textContent = node.chapter;
+    choicesBox.innerHTML = "";
+    renderLine();
+  }
+
+  function renderLine() {
+    const node = storyMap[currentNodeId];
+    const line = node.lines[lineIndex];
+    if (!line) return;
+
+    const showSprite = line.sprite !== undefined ? line.sprite : true;
+    const showMondo = !!line.mondo;
+    cptSprite.classList.toggle("hidden-sprite", !showSprite);
+    mondoSprite.classList.toggle("hidden-sprite", !showMondo);
+    spriteWrap.classList.toggle("duo", showSprite && showMondo);
+    showMood(line.mood || "");
+
+    if (line.sp === "cpt") {
+      speakerBadge.textContent = "Cpt";
+      speakerBadge.className = "speaker-badge speaker-cpt";
+    } else if (line.sp === "mondo") {
+      speakerBadge.textContent = "Mondo";
+      speakerBadge.className = "speaker-badge speaker-mondo";
+    } else if (line.sp === "me") {
+      speakerBadge.textContent = playerName;
+      speakerBadge.className = "speaker-badge speaker-me";
+    } else {
+      speakerBadge.textContent = "이야기";
+      speakerBadge.className = "speaker-badge speaker-nar";
+    }
+
+    const full = formatText(line.text);
+    currentFullText = full;
+    clearInterval(typingTimer);
+    isTyping = true;
+    dialogueText.textContent = "";
+    tapHint.style.visibility = "hidden";
+
+    let idx = 0;
+    typingTimer = setInterval(() => {
+      idx++;
+      dialogueText.textContent = full.slice(0, idx);
+      if (idx >= full.length) {
+        finishTyping();
+      }
+    }, 24);
+  }
+
+  function finishTyping() {
+    clearInterval(typingTimer);
+    isTyping = false;
+    dialogueText.textContent = currentFullText;
+    const node = storyMap[currentNodeId];
+    const isLastLine = lineIndex >= node.lines.length - 1;
+    if (isLastLine && node.choices) {
+      tapHint.style.visibility = "hidden";
+      renderChoices(node.choices);
+    } else {
+      tapHint.style.visibility = "visible";
+    }
+  }
+
+  function renderChoices(choices) {
+    choicesBox.innerHTML = "";
+    choices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatText(ch.text)}</span>`;
+      btn.addEventListener("click", () => {
+        playTone(520, 0.08, "triangle", 0.05);
+        updateAffection(ch.delta);
+        if (ch.mood) showMood(ch.mood);
+        choicesBox.innerHTML = "";
+        renderNode(ch.next);
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  dialogueBox.addEventListener("click", () => {
+    if (choicesBox.children.length > 0 && !isTyping) return;
+    if (isTyping) {
+      finishTyping();
+      return;
+    }
+    playTone(440, 0.04, "sine", 0.03);
+    const node = storyMap[currentNodeId];
+    if (lineIndex < node.lines.length - 1) {
+      lineIndex++;
+      renderLine();
+    } else if (node.nextNode) {
+      renderNode(node.nextNode);
+    }
+  });
+
+  function loadUnlocked() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_ENDINGS) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveUnlocked(id) {
+    const list = loadUnlocked();
+    if (!list.includes(id)) {
+      list.push(id);
+      localStorage.setItem(STORAGE_ENDINGS, JSON.stringify(list));
+    }
+  }
+
+  function renderCollection() {
+    const unlocked = loadUnlocked();
+    document.getElementById("collectionCount").textContent = `${unlocked.length} / 4`;
+    const chipsEl = document.getElementById("endingChips");
+    chipsEl.innerHTML = "";
+    Object.values(ENDINGS).forEach((ed) => {
+      const div = document.createElement("div");
+      const has = unlocked.includes(ed.id);
+      div.className = "ending-chip" + (has ? " unlocked" : "");
+      div.textContent = has ? ed.chip : "🔒 미해금 엔딩";
+      chipsEl.appendChild(div);
+    });
+  }
+
+  function showEnding() {
+    let key = "awkward";
+    if (affection >= 80) key = "true";
+    else if (affection >= 55) key = "sweet";
+    else if (affection >= 30) key = "friend";
+
+    const ed = ENDINGS[key];
+    saveUnlocked(ed.id);
+
+    document.getElementById("endingBadge").textContent = ed.badge;
+    document.getElementById("endingTitle").textContent = ed.title;
+    document.getElementById("endingDesc").textContent = formatText(ed.desc);
+    document.getElementById("endingStat").textContent = `${playerName} ♥ Cpt 최종 호감도 ${affection}%`;
+    endingScreen.classList.remove("hidden");
+
+    if (key === "true" || key === "sweet") {
+      playTone(523, 0.14, "triangle", 0.06);
+      setTimeout(() => playTone(659, 0.14, "triangle", 0.06), 120);
+      setTimeout(() => playTone(784, 0.25, "triangle", 0.07), 240);
+    }
+  }
+
+  function startGame() {
+    const raw = playerNameInput.value.trim();
+    playerName = raw || "예진";
+    localStorage.setItem(STORAGE_NAME, playerName);
+    storyMap = getStory(playerName);
+    affection = 30;
+    updateAffection(0);
+    titleScreen.classList.add("hidden");
+    endingScreen.classList.add("hidden");
+    renderNode("c1_start");
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("replayBtn").addEventListener("click", startGame);
+  document.getElementById("homeBtn").addEventListener("click", () => {
+    clearInterval(typingTimer);
+    renderCollection();
+    titleScreen.classList.remove("hidden");
+  });
+  document.getElementById("toTitleBtn").addEventListener("click", () => {
+    renderCollection();
+    endingScreen.classList.add("hidden");
+    titleScreen.classList.remove("hidden");
+  });
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+  });
+
+  playerNameInput.value = playerName;
+  renderCollection();
+})();
+</script>
+</body>
+</html>
