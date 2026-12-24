@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>수정 실장님의 칼퇴 대작전</title>
+<style>
+:root {
+  --bg: #11151c;
+  --panel: #191f2a;
+  --border: #2a3242;
+  --text: #eef2f7;
+  --muted: #9aa5b5;
+  --accent: #ff6b4a;
+  --gold: #ffd166;
+  --mint: #4ecdc4;
+  --danger: #ff4d6d;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px calc(18px + var(--safe-b));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.hud-left { display: flex; flex-direction: column; gap: 2px; }
+.hud-title { font-size: 14px; font-weight: 800; color: var(--text); }
+.hud-sub { font-size: 11.5px; color: var(--gold); font-weight: 600; }
+
+.hud-right { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+.hearts { letter-spacing: 1px; }
+.timer { font-variant-numeric: tabular-nums; color: var(--mint); font-size: 13px; }
+
+.quest-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #141923;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.quest-bar strong { color: var(--text); }
+
+.canvas-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 13 / 10;
+  background: #1d2432;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  background: rgba(15, 19, 27, 0.92);
+  border: 1px solid var(--gold);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+.toast.show { opacity: 1; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 16, 23, 0.9);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 12px;
+  z-index: 10;
+}
+.overlay.hidden { display: none; }
+
+.ov-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 107, 74, 0.18);
+  color: var(--accent);
+  border: 1px solid rgba(255, 107, 74, 0.4);
+}
+.ov-title { font-size: 20px; font-weight: 900; margin: 0; color: #fff; }
+.ov-desc { font-size: 13px; line-height: 1.6; color: #cbd5e1; max-width: 340px; white-space: pre-line; }
+
+.btn-primary {
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 11px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255, 107, 74, 0.35);
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 4px 0;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 5px;
+}
+
+.pad-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pad-btn:active, .pad-btn.pressed {
+  background: #2b3548;
+  border-color: var(--mint);
+}
+.pad-empty { visibility: hidden; }
+
+.skill-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.skill-btn {
+  min-height: 68px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid #3c4d66;
+  background: linear-gradient(135deg, #243044, #1b2434);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.skill-btn:active { transform: scale(0.97); }
+.skill-btn:disabled { opacity: 0.45; cursor: default; }
+.skill-sub { font-size: 11px; font-weight: 600; color: var(--mint); }
+
+.tip-line {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hud">
+    <div class="hud-left">
+      <div class="hud-title">💼 수정 실장님의 칼퇴 대작전</div>
+      <div class="hud-sub" id="stageLabel">STAGE 1 · 사무실 탈출</div>
+    </div>
+    <div class="hud-right">
+      <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
+      <div class="timer" id="timerDisplay">17:59:00</div>
+    </div>
+  </header>
+
+  <div class="quest-bar">
+    <span id="questText">🎯 <strong>코트 + 사원증</strong> 챙겨서 문으로!</span>
+    <span id="bestRecord">최고 기록: -</span>
+  </div>
+
+  <div class="canvas-box">
+    <canvas id="game" width="650" height="500"></canvas>
+    <div class="toast" id="toast"></div>
+
+    <div class="overlay" id="overlay">
+      <span class="ov-badge" id="ovBadge">12월 24일 17:59</span>
+      <h1 class="ov-title" id="ovTitle">수정 실장님, 오늘 무조건 칼퇴!</h1>
+      <div class="ov-desc" id="ovDesc">크리스마스이브 저녁, 야근을 던지려는 팀원들과 대표님의 시야(노란 불빛)를 피해 필수 물건을 챙기고 출구로 탈출하세요!
+
+• 😶‍🌫️ 바쁜 척 통화: 3초간 무적 + 이속 UP
+• 🪴 파티션/화분 뒤는 시야가 막힙니다</div>
+      <button class="btn-primary" id="ovBtn" type="button">칼퇴 작전 시작!</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="dpad">
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="up" type="button">▲</button>
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="left" type="button">◀</button>
+      <button class="pad-btn" data-dir="down" type="button">▼</button>
+      <button class="pad-btn" data-dir="right" type="button">▶</button>
+    </div>
+
+    <div class="skill-box">
+      <button class="skill-btn" id="skillBtn" type="button">
+        <span>😶‍🌫️ 바쁜 척 통화하기</span>
+        <span class="skill-sub" id="skillSub">사용 가능 (3초 은신+가속)</span>
+      </button>
+      <div class="tip-line">키보드 방향키 / WASD / 스페이스바도 지원</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TILE = 50;
+const COLS = 13;
+const ROWS = 10;
+const BEST_KEY = "sujeong_escape_best_sec";
+
+// Map legend: 0=floor, 1=wall/desk, 2=plant(blocks sight), E=exit
+const STAGES = [
+  {
+    name: "STAGE 1 · 사무실 탈출",
+    quest: "코트🧥 & 사원증🪪 챙겨서 출구🚪로!",
+    spawn: { x: 1.5, y: 8.5 },
+    exit: { x: 11, y: 1 },
+    map: [
+      "1111111111111",
+      "10000100000E1",
+      "1011010111001",
+      "1010000001021",
+      "1000211000001",
+      "1010000011001",
+      "1011021000001",
+      "1000001011101",
+      "1001100000001",
+      "1111111111111"
+    ],
+    items: [
+      { x: 1.5, y: 1.5, icon: "🧥", name: "롱패딩" },
+      { x: 9.5, y: 8.5, icon: "🪪", name: "사원증" }
+    ],
+    enemies: [
+      {
+        name: "김 대리",
+        line: "실장님! 이거 5분만 봐주세요~",
+        pts: [{ x: 3.5, y: 3.5 }, { x: 8.5, y: 3.5 }],
+        speed: 1.7,
+        sight: 2.8,
+        color: "#fb923c"
+      },
+      {
+        name: "박 사원",
+        line: "실장님 파일이 안 열려요!",
+        pts: [{ x: 7.5, y: 6.5 }, { x: 7.5, y: 1.5 }],
+        speed: 1.9,
+        sight: 2.6,
+        color: "#60a5fa"
+      }
+    ]
+  },
+  {
+    name: "STAGE 2 · 회의실 복도",
+    quest: "결재도장💮 & 아이스아메☕ 챙겨 탈출!",
+    spawn: { x: 1.5, y: 1.5 },
+    exit: { x: 11, y: 8 },
+    map: [
+      "1111111111111",
+      "1000100000001",
+      "1010101110101",
+      "1010000010101",
+      "1000210000001",
+      "1110010110111",
+      "1000000010001",
+      "1011021000101",
+      "10000010000E1",
+      "1111111111111"
+    ],
+    items: [
+      { x: 11.5, y: 1.5, icon: "💮", name: "결재도장" },
+      { x: 1.5, y: 8.5, icon: "☕", name: "아아(쿨타임 초기화)" }
+    ],
+    enemies: [
+      {
+        name: "이 팀장",
+        line: "수정 실장님, 잠깐 미팅 좀!",
+        pts: [{ x: 3.5, y: 3.5 }, { x: 3.5, y: 6.5 }, { x: 7.5, y: 6.5 }, { x: 7.5, y: 3.5 }],
+        speed: 2.1,
+        sight: 3.0,
+        color: "#f472b6"
+      },
+      {
+        name: "최 주임",
+        line: "실장님 메일 확인하셨어요?",
+        pts: [{ x: 11.5, y: 3.5 }, { x: 6.5, y: 3.5 }],
+        speed: 2.2,
+        sight: 2.8,
+        color: "#a78bfa"
+      },
+      {
+        name: "인턴",
+        line: "저... 퇴근해도 되나요?",
+        pts: [{ x: 9.5, y: 8.5 }, { x: 9.5, y: 4.5 }],
+        speed: 1.8,
+        sight: 2.5,
+        color: "#34d399"
+      }
+    ]
+  },
+  {
+    name: "STAGE 3 · 1층 로비 최후의 관문",
+    quest: "비상구 키🔑 챙겨 엘리베이터🛗로!",
+    spawn: { x: 6.5, y: 8.5 },
+    exit: { x: 6, y: 1 },
+    map: [
+      "1111111111111",
+      "100000E000001",
+      "1011020201101",
+      "1000000000001",
+      "1010110110101",
+      "1010000000101",
+      "1000210120001",
+      "1011000001101",
+      "1000000000001",
+      "1111111111111"
+    ],
+    items: [
+      { x: 1.5, y: 1.5, icon: "🔑", name: "비상구 키" },
+      { x: 11.5, y: 8.5, icon: "☕", name: "아아(쿨타임 초기화)" }
+    ],
+    enemies: [
+      {
+        name: "대표님",
+        line: "수정 실장님! 이브인데 한잔할까?",
+        pts: [{ x: 2.5, y: 3.5 }, { x: 10.5, y: 3.5 }],
+        speed: 2.5,
+        sight: 3.4,
+        color: "#ef4444"
+      },
+      {
+        name: "김 대리",
+        line: "실장님 진짜 1분이면 돼요!",
+        pts: [{ x: 1.5, y: 7.5 }, { x: 1.5, y: 3.5 }],
+        speed: 2.1,
+        sight: 2.8,
+        color: "#fb923c"
+      },
+      {
+        name: "이 팀장",
+        line: "실장님 내년 기획안 수정 건이…",
+        pts: [{ x: 11.5, y: 3.5 }, { x: 11.5, y: 7.5 }],
+        speed: 2.1,
+        sight: 2.8,
+        color: "#f472b6"
+      },
+      {
+        name: "막내",
+        line: "실장님 저랑 같이 가요!",
+        pts: [{ x: 4.5, y: 5.5 }, { x: 8.5, y: 5.5 }],
+        speed: 2.0,
+        sight: 2.6,
+        color: "#60a5fa"
+      }
+    ]
+  }
+];
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let game = {
+  running: false,
+  stageIdx: 0,
+  hearts: 3,
+  elapsed: 0,
+  player: { x: 1.5, y: 8.5, r: 0.3, dirX: 0, dirY: -1 },
+  items: [],
+  enemies: [],
+  stealthLeft: 0,
+  cooldownLeft: 0,
+  invulnLeft: 0,
+  input: { up: false, down: false, left: false, right: false }
+};
+
+let lastTs = 0;
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+function updateBestDisplay() {
+  const best = localStorage.getItem(BEST_KEY);
+  document.getElementById("bestRecord").textContent = best ? `최고 기록: ${Number(best).toFixed(1)}초` : "최고 기록: -";
+}
+
+function loadStage(idx) {
+  const st = STAGES[idx];
+  game.stageIdx = idx;
+  game.player.x = st.spawn.x;
+  game.player.y = st.spawn.y;
+  game.items = st.items.map(it => ({ ...it, got: false }));
+  game.enemies = st.enemies.map(e => ({
+    ...e,
+    x: e.pts[0].x,
+    y: e.pts[0].y,
+    targetIdx: 1 % e.pts.length,
+    angle: 0
+  }));
+  game.invulnLeft = 1.0;
+
+  document.getElementById("stageLabel").textContent = st.name;
+  document.getElementById("questText").innerHTML = `🎯 <strong>${st.quest}</strong>`;
+}
+
+function startNewGame() {
+  game.hearts = 3;
+  game.elapsed = 0;
+  game.stealthLeft = 0;
+  game.cooldownLeft = 0;
+  game.running = true;
+  loadStage(0);
+  document.getElementById("overlay").classList.add("hidden");
+  showToast("💼 수정 실장님, 조용히 빠져나가세요!");
+}
+
+function showOverlay(badge, title, desc, btnText, onBtn) {
+  document.getElementById("ovBadge").textContent = badge;
+  document.getElementById("ovTitle").textContent = title;
+  document.getElementById("ovDesc").textContent = desc;
+  const btn = document.getElementById("ovBtn");
+  btn.textContent = btnText;
+  btn.onclick = onBtn;
+  document.getElementById("overlay").classList.remove("hidden");
+}
+
+function isWall(tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return true;
+  const ch = STAGES[game.stageIdx].map[ty][tx];
+  return ch === "1" || ch === "2";
+}
+
+function canMoveTo(nx, ny, r) {
+  const pts = [
+    [nx - r, ny - r],
+    [nx + r, ny - r],
+    [nx - r, ny + r],
+    [nx + r, ny + r]
+  ];
+  return pts.every(([px, py]) => !isWall(Math.floor(px), Math.floor(py)));
+}
+
+function hasLineOfSight(x1, y1, x2, y2) {
+  const steps = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * 6);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const cx = x1 + (x2 - x1) * t;
+    const cy = y1 + (y2 - y1) * t;
+    if (isWall(Math.floor(cx), Math.floor(cy))) return false;
+  }
+  return true;
+}
+
+function activateSkill() {
+  if (!game.running || game.cooldownLeft > 0 || game.stealthLeft > 0) return;
+  game.stealthLeft = 3.0;
+  game.cooldownLeft = 8.0;
+  showToast("📱 '아 네, 지금 외부 미팅 중이라서요~' (3초 은신)");
+}
+
+function updateHUD() {
+  document.getElementById("heartsDisplay").textContent =
+    "❤️".repeat(game.hearts) + "🖤".repeat(3 - game.hearts);
+
+  const totalSec = Math.floor(game.elapsed);
+  const mm = 59 + Math.floor(totalSec / 60);
+  const hh = 17 + Math.floor(mm / 60);
+  const remM = mm % 60;
+  const ss = totalSec % 60;
+  document.getElementById("timerDisplay").textContent =
+    `${String(hh).padStart(2, "0")}:${String(remM).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+
+  const skillBtn = document.getElementById("skillBtn");
+  const skillSub = document.getElementById("skillSub");
+  if (game.stealthLeft > 0) {
+    skillBtn.disabled = true;
+    skillSub.textContent = `통화 연기 중 (${game.stealthLeft.toFixed(1)}s)`;
+  } else if (game.cooldownLeft > 0) {
+    skillBtn.disabled = true;
+    skillSub.textContent = `쿨타임 ${Math.ceil(game.cooldownLeft)}초`;
+  } else {
+    skillBtn.disabled = false;
+    skillSub.textContent = "사용 가능 (3초 은신+가속)";
+  }
+}
+
+function step(dt) {
+  if (!game.running) return;
+  game.elapsed += dt;
+  if (game.stealthLeft > 0) game.stealthLeft = Math.max(0, game.stealthLeft - dt);
+  if (game.cooldownLeft > 0) game.cooldownLeft = Math.max(0, game.cooldownLeft - dt);
+  if (game.invulnLeft > 0) game.invulnLeft = Math.max(0, game.invulnLeft - dt);
+
+  // Move player
+  let dx = (game.input.right ? 1 : 0) - (game.input.left ? 1 : 0);
+  let dy = (game.input.down ? 1 : 0) - (game.input.up ? 1 : 0);
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy);
+    dx /= len; dy /= len;
+    game.player.dirX = dx;
+    game.player.dirY = dy;
+    const spd = game.stealthLeft > 0 ? 4.8 : 3.4;
+    const nx = game.player.x + dx * spd * dt;
+    const ny = game.player.y + dy * spd * dt;
+    if (canMoveTo(nx, game.player.y, game.player.r)) game.player.x = nx;
+    if (canMoveTo(game.player.x, ny, game.player.r)) game.player.y = ny;
+  }
+
+  // Pick up items
+  for (const it of game.items) {
+    if (!it.got && Math.hypot(game.player.x - it.x, game.player.y - it.y) < 0.65) {
+      it.got = true;
+      if (it.icon === "☕") {
+        game.cooldownLeft = 0;
+        showToast("☕ 아아 수혈 완료! 바쁜 척 쿨타임 초기화!");
+      } else {
+        showToast(`${it.icon} ${it.name} 획득!`);
+      }
+    }
+  }
+
+  // Check exit
+  const st = STAGES[game.stageIdx];
+  const allGot = game.items.every(it => it.got);
+  if (Math.hypot(game.player.x - (st.exit.x + 0.5), game.player.y - (st.exit.y + 0.5)) < 0.7) {
+    if (!allGot) {
+      showToast("앗! 아직 못 챙긴 물건이 있어요!");
+    } else if (game.stageIdx + 1 < STAGES.length) {
+      loadStage(game.stageIdx + 1);
+      showToast(`✨ ${STAGES[game.stageIdx].name} 진입!`);
+    } else {
+      game.running = false;
+      const prevBest = localStorage.getItem(BEST_KEY);
+      if (!prevBest || game.elapsed < Number(prevBest)) {
+        localStorage.setItem(BEST_KEY, String(game.elapsed));
+      }
+      updateBestDisplay();
+      const rank = game.elapsed < 35 ? "S (전설의 칼퇴러)" : game.elapsed < 55 ? "A (프로 직장인)" : "B (아슬아슬 세이프)";
+      showOverlay(
+        "🎉 칼퇴 성공!",
+        "수정 실장님, 메리 크리스마스!",
+        `엘리베이터 탑승 완료! 대표님의 술자리 제안도 완벽히 회피했습니다.\n\n• 탈출 기록: ${game.elapsed.toFixed(1)}초\n• 등급: ${rank}`,
+        "다시 도전하기",
+        startNewGame
+      );
+      return;
+    }
+  }
+
+  // Move enemies & check sight
+  for (const e of game.enemies) {
+    const tgt = e.pts[e.targetIdx];
+    const ex = tgt.x - e.x;
+    const ey = tgt.y - e.y;
+    const dist = Math.hypot(ex, ey);
+    if (dist < 0.08) {
+      e.targetIdx = (e.targetIdx + 1) % e.pts.length;
+    } else {
+      const vx = ex / dist;
+      const vy = ey / dist;
+      e.x += vx * e.speed * dt;
+      e.y += vy * e.speed * dt;
+      e.angle = Math.atan2(vy, vx);
+    }
+
+    if (game.stealthLeft <= 0 && game.invulnLeft <= 0) {
+      const pdx = game.player.x - e.x;
+      const pdy = game.player.y - e.y;
+      const pdist = Math.hypot(pdx, pdy);
+      if (pdist < 0.55) {
+        caughtBy(e);
+        break;
+      }
+      if (pdist < e.sight) {
+        let diff = Math.atan2(pdy, pdx) - e.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (Math.abs(diff) < 0.52 && hasLineOfSight(e.x, e.y, game.player.x, game.player.y)) {
+          caughtBy(e);
+          break;
+        }
+      }
+    }
+  }
+
+  updateHUD();
+}
+
+function caughtBy(e) {
+  game.hearts -= 1;
+  if (game.hearts <= 0) {
+    game.running = false;
+    updateHUD();
+    showOverlay(
+      "😭 야근 확정...",
+      `${e.name}에게 붙잡혔습니다!`,
+      `"${e.line}"\n\n결국 자리에 다시 앉고 말았습니다... 법인카드로 치킨이라도 시켜 먹죠.`,
+      "칼퇴 재도전!",
+      startNewGame
+    );
+  } else {
+    const st = STAGES[game.stageIdx];
+    game.player.x = st.spawn.x;
+    game.player.y = st.spawn.y;
+    game.invulnLeft = 1.6;
+    showToast(`💦 ${e.name}: "${e.line}" (-1 ❤️)`);
+  }
+}
+
+function draw() {
+  const st = STAGES[game.stageIdx];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Floor & grid
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const ch = st.map[y][x];
+      const px = x * TILE;
+      const py = y * TILE;
+
+      ctx.fillStyle = (x + y) % 2 === 0 ? "#1f2735" : "#222b3a";
+      ctx.fillRect(px, py, TILE, TILE);
+
+      if (ch === "1") {
+        ctx.fillStyle = "#354155";
+        ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(px + 6, py + 6, TILE - 12, 8);
+      } else if (ch === "2") {
+        ctx.fillStyle = "#2b3934";
+        ctx.fillRect(px + 5, py + 5, TILE - 10, TILE - 10);
+        ctx.font = "26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🪴", px + TILE / 2, py + TILE / 2 + 2);
+      } else if (ch === "E") {
+        const ready = game.items.every(it => it.got);
+        ctx.fillStyle = ready ? "rgba(78, 205, 196, 0.25)" : "rgba(255, 209, 102, 0.14)";
+        ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+        ctx.font = "28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(game.stageIdx === 2 ? "🛗" : "🚪", px + TILE / 2, py + TILE / 2 + 2);
+      }
+    }
+  }
+
+  // Items
+  for (const it of game.items) {
+    if (it.got) continue;
+    const px = it.x * TILE;
+    const py = it.y * TILE;
+    ctx.beginPath();
+    ctx.arc(px, py, 16, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 209, 102, 0.2)";
+    ctx.fill();
+    ctx.font = "24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(it.icon, px, py + 2);
+  }
+
+  // Enemy vision cones + bodies
+  for (const e of game.enemies) {
+    const ex = e.x * TILE;
+    const ey = e.y * TILE;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.arc(ex, ey, e.sight * TILE, e.angle - 0.52, e.angle + 0.52);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255, 209, 102, 0.19)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 15, 0, Math.PI * 2);
+    ctx.fillStyle = e.color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px Pretendard, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(e.name, ex, ey - 20);
+  }
+
+  // Player (수정 실장님)
+  const px = game.player.x * TILE;
+  const py = game.player.y * TILE;
+  ctx.save();
+  if (game.invulnLeft > 0 && Math.floor(game.invulnLeft * 10) % 2 === 0) {
+    ctx.globalAlpha = 0.45;
+  }
+  ctx.beginPath();
+  ctx.arc(px, py, 16, 0, Math.PI * 2);
+  ctx.fillStyle = game.stealthLeft > 0 ? "#4ecdc4" : "#ff6b4a";
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+
+  ctx.font = "20px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(game.stealthLeft > 0 ? "📱" : "👩‍💼", px, py + 1);
+
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "bold 11px Pretendard, sans-serif";
+  ctx.fillText("수정 실장님", px, py - 21);
+  ctx.restore();
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// D-pad & Keyboard
+document.querySelectorAll(".pad-btn").forEach(btn => {
+  const dir = btn.dataset.dir;
+  const on = (e) => { e.preventDefault(); game.input[dir] = true; btn.classList.add("pressed"); };
+  const off = (e) => { e.preventDefault(); game.input[dir] = false; btn.classList.remove("pressed"); };
+  btn.addEventListener("touchstart", on, { passive: false });
+  btn.addEventListener("touchend", off, { passive: false });
+  btn.addEventListener("touchcancel", off);
+  btn.addEventListener("mousedown", on);
+  btn.addEventListener("mouseup", off);
+  btn.addEventListener("mouseleave", off);
+});
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowUp", "w", "W"].includes(e.key)) { e.preventDefault(); game.input.up = true; }
+  if (["ArrowDown", "s", "S"].includes(e.key)) { e.preventDefault(); game.input.down = true; }
+  if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); game.input.left = true; }
+  if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); game.input.right = true; }
+  if (e.key === " ") { e.preventDefault(); activateSkill(); }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (["ArrowUp", "w", "W"].includes(e.key)) game.input.up = false;
+  if (["ArrowDown", "s", "S"].includes(e.key)) game.input.down = false;
+  if (["ArrowLeft", "a", "A"].includes(e.key)) game.input.left = false;
+  if (["ArrowRight", "d", "D"].includes(e.key)) game.input.right = false;
+});
+
+document.getElementById("skillBtn").onclick = activateSkill;
+document.getElementById("ovBtn").onclick = startNewGame;
+
+updateBestDisplay();
+loadStage(0);
+updateHUD();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
