@@ -3,26 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>선화 제4별관 야간 근무 수칙</title>
+<title>선화 제4별관 야간 근무 수칙 (지옥편)</title>
 <style>
 /*
   Look & Feel (own-look):
-  1. 야간 경비실의 어두운 책상 위 코팅된 근무 수칙서와 7-세그먼트 디지털 시계
-  2. 오래된 CRT 보안 모니터의 어두운 녹색 스캔라인 화면
-  3. 낡은 아파트 엘리베이터 안의 붉은 공지문 게시판
-  -> 선택: (1) 야간 경비실 데스크 & 코팅된 수칙서.
-  바탕은 빛이 거의 없는 짙은 먹색(#090A0D), 수칙서는 빛바랜 아이보리 종이(#E7E0CD),
-  덧쓰인 붉은 펜 낙서는 마른 핏빛(#A83232), 시계는 희미한 호박색/녹색 LED.
-  갑툭튀(Flash, 갑작스런 큰 이미지, 굉음)는 일절 없이 조용하고 서늘한 텍스트와 미세한 위화감으로만 공포를 만든다.
+  야간 경비실의 어두운 책상 위 코팅된 근무 수칙서와 7-세그먼트 디지털 시계.
+  갑툭튀·깜짝 효과 일절 없이, 은근히 바뀌는 검은 인쇄 글씨·파란/빨간 펜 메모·교차 검증 트릭으로만 공포를 만든다.
 */
 :root {
-  --bg: #090a0d;
-  --desk: #111318;
+  --bg: #08090c;
+  --desk: #101217;
   --desk-border: #232730;
   --paper: #e6dfd0;
   --paper-ink: #1e1d1a;
   --paper-muted: #5b5548;
   --red-ink: #9e2a2b;
+  --blue-ink: #1f4e79;
   --text: #e2dfd7;
   --muted: #8b8d96;
   --dim: #555863;
@@ -47,7 +43,7 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(94, 140, 127, 0.08) 0%, transparent 55%),
+    radial-gradient(circle at 50% 0%, rgba(94, 140, 127, 0.07) 0%, transparent 55%),
     repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
 }
 
@@ -61,7 +57,6 @@ body {
   gap: 14px;
 }
 
-/* Top Desk Header */
 .desk-bar {
   display: flex;
   align-items: center;
@@ -85,7 +80,6 @@ body {
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
-  letter-spacing: -0.01em;
 }
 
 .loc-sub {
@@ -125,30 +119,17 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.dots {
-  display: flex;
-  gap: 4px;
-}
-
+.dots { display: flex; gap: 4px; }
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--teal);
   transition: background 0.5s ease, opacity 0.5s ease;
 }
+.dot.lost { background: #2b2e36; opacity: 0.55; }
 
-.dot.lost {
-  background: #2b2e36;
-  opacity: 0.6;
-}
-
-/* Action Toolbar */
-.toolbar {
-  display: flex;
-  gap: 8px;
-}
-
+.toolbar { display: flex; gap: 8px; }
 .tool-btn {
   flex: 1;
   min-height: 44px;
@@ -167,7 +148,6 @@ body {
   gap: 6px;
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-
 .tool-btn:active { transform: scale(0.98); }
 .tool-btn.active {
   background: #1d212b;
@@ -184,13 +164,7 @@ body {
   color: var(--muted);
 }
 
-/* Main Story Stage */
-.stage {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
+.stage { flex: 1; display: flex; flex-direction: column; gap: 14px; }
 
 .scene-card {
   background: var(--desk);
@@ -200,7 +174,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  animation: quietFade 0.55s ease;
+  animation: quietFade 0.5s ease;
 }
 
 @keyframes quietFade {
@@ -221,7 +195,7 @@ body {
 
 .scene-title {
   font-family: 'Hahmlet', serif;
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 700;
   color: #f0ece1;
   margin: 0;
@@ -230,16 +204,13 @@ body {
 
 .scene-body {
   font-family: 'Hahmlet', serif;
-  font-size: 15px;
+  font-size: 14.8px;
   line-height: 1.82;
   color: #d7d2c6;
   white-space: pre-line;
 }
 
-.whisper {
-  color: #a98686;
-  font-style: italic;
-}
+.whisper { color: #a98686; font-style: italic; }
 
 .quote-box {
   padding: 12px 14px;
@@ -247,43 +218,31 @@ body {
   border: 1px solid rgba(255,255,255,0.07);
   border-radius: 10px;
   font-family: 'Hahmlet', serif;
-  font-size: 14.5px;
+  font-size: 14.2px;
   color: #dfd8c8;
   line-height: 1.75;
 }
 
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin-top: 4px;
-}
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 
 .choice-btn {
   width: 100%;
-  min-height: 48px;
-  padding: 13px 15px;
+  min-height: 46px;
+  padding: 12px 14px;
   background: #171a22;
   border: 1px solid #2b303c;
   border-radius: 11px;
   color: var(--text);
   font-family: 'Pretendard', sans-serif;
-  font-size: 14px;
+  font-size: 13.8px;
   font-weight: 500;
   text-align: left;
-  line-height: 1.5;
+  line-height: 1.48;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-
-.choice-btn:hover {
-  background: #1e222c;
-  border-color: #464e61;
-}
-
-.choice-btn:active {
-  transform: scale(0.99);
-}
+.choice-btn:hover { background: #1e222c; border-color: #464e61; }
+.choice-btn:active { transform: scale(0.99); }
 
 .choice-num {
   font-family: 'JetBrains Mono', monospace;
@@ -292,7 +251,6 @@ body {
   font-size: 12px;
 }
 
-/* Result feedback box */
 .outcome-box {
   padding: 14px 15px;
   border-radius: 11px;
@@ -305,10 +263,9 @@ body {
   white-space: pre-line;
   animation: quietFade 0.45s ease;
 }
-
 .outcome-box.eerie {
-  border-color: rgba(168, 50, 50, 0.45);
-  background: rgba(36, 14, 16, 0.45);
+  border-color: rgba(168, 50, 50, 0.48);
+  background: rgba(36, 14, 16, 0.48);
 }
 
 .next-btn {
@@ -324,9 +281,7 @@ body {
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
 }
-
 .next-btn:active { transform: scale(0.99); }
 
 /* Laminated Rulebook Panel */
@@ -334,10 +289,9 @@ body {
   background: var(--paper);
   color: var(--paper-ink);
   border-radius: 12px;
-  padding: 20px 18px;
+  padding: 18px 16px;
   box-shadow: 0 12px 30px rgba(0,0,0,0.55);
   border: 1px solid #cfc6b0;
-  position: relative;
   animation: quietFade 0.35s ease;
 }
 
@@ -347,12 +301,12 @@ body {
   align-items: flex-start;
   border-bottom: 2px solid #2d2a24;
   padding-bottom: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .rulebook-title {
   font-family: 'Hahmlet', serif;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 800;
   color: #161512;
   margin: 0;
@@ -370,46 +324,48 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 
 .rule-item {
   font-family: 'Hahmlet', serif;
-  font-size: 13.8px;
-  line-height: 1.68;
+  font-size: 13.4px;
+  line-height: 1.66;
   color: #23201b;
 }
 
-.rule-num {
-  font-weight: 800;
-  margin-right: 4px;
-}
+.rule-num { font-weight: 800; margin-right: 4px; }
 
 .red-note {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: 'Nanum Pen', 'Gaegu', cursive;
-  font-size: 17px;
-  line-height: 1.35;
+  font-size: 16.5px;
+  line-height: 1.32;
   color: var(--red-ink);
-  transform: rotate(-0.4deg);
+  transform: rotate(-0.35deg);
 }
 
-.struck-text {
-  text-decoration: line-through;
-  color: #776f60;
+.blue-note {
+  display: block;
+  margin-top: 3px;
+  font-family: 'Nanum Pen', 'Gaegu', cursive;
+  font-size: 16.5px;
+  line-height: 1.32;
+  color: var(--blue-ink);
 }
 
-/* Ending & Collection */
-.ending-card {
+.struck-text { text-decoration: line-through; color: #776f60; }
+
+.ending-card, .intro-box {
   background: var(--desk);
-  border: 1px solid #353a47;
+  border: 1px solid var(--desk-border);
   border-radius: 14px;
   padding: 22px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  animation: quietFade 0.6s ease;
+  animation: quietFade 0.55s ease;
 }
 
 .ending-tag {
@@ -418,22 +374,22 @@ body {
   color: var(--amber);
   letter-spacing: 0.04em;
 }
-
 .ending-tag.bad { color: #c76262; }
 .ending-tag.true { color: #7cb8a4; }
 
-.ending-title {
+.ending-title, .intro-title {
   font-family: 'Hahmlet', serif;
   font-size: 21px;
   font-weight: 800;
   margin: 0;
   color: #f3efe4;
+  line-height: 1.35;
 }
 
-.ending-body {
+.ending-body, .intro-desc {
   font-family: 'Hahmlet', serif;
-  font-size: 15px;
-  line-height: 1.85;
+  font-size: 14.8px;
+  line-height: 1.84;
   color: #d6d1c5;
   white-space: pre-line;
 }
@@ -448,18 +404,9 @@ body {
   gap: 8px;
 }
 
-.collection-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
+.collection-title { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-.ending-pills {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
+.ending-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .ending-pill {
   padding: 9px 10px;
   border-radius: 8px;
@@ -468,48 +415,10 @@ body {
   font-size: 12px;
   color: var(--dim);
 }
-
 .ending-pill.unlocked {
   color: var(--text);
   border-color: #3f4657;
   background: #1b1f29;
-}
-
-.hidden { display: none !important; }
-
-.footer-note {
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--dim);
-  padding-top: 6px;
-}
-
-/* Intro screen */
-.intro-box {
-  background: var(--desk);
-  border: 1px solid var(--desk-border);
-  border-radius: 14px;
-  padding: 24px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.intro-title {
-  font-family: 'Hahmlet', serif;
-  font-size: 22px;
-  font-weight: 800;
-  color: #f2ede2;
-  margin: 0;
-  line-height: 1.35;
-}
-
-.intro-desc {
-  font-family: 'Hahmlet', serif;
-  font-size: 14.8px;
-  line-height: 1.82;
-  color: #cfc9bc;
-  white-space: pre-line;
 }
 
 .start-btn {
@@ -524,8 +433,15 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
-
 .start-btn:active { transform: scale(0.99); }
+
+.hidden { display: none !important; }
+.footer-note {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--dim);
+  padding-top: 6px;
+}
 </style>
 </head>
 <body>
@@ -533,7 +449,7 @@ body {
   <header class="desk-bar">
     <div class="desk-loc">
       <div class="loc-name">선화 제4별관 · 야간 안내석</div>
-      <div class="loc-sub" id="shiftSub">SHIFT B · 02:00 - 05:00</div>
+      <div class="loc-sub" id="shiftSub">HARD MODE · 02:00 - 05:00</div>
     </div>
     <div class="clock-box">
       <div class="clock-digits" id="clockDisplay">02:00</div>
@@ -553,16 +469,14 @@ body {
     </button>
   </div>
 
-  <!-- Laminated Rulebook -->
   <section class="rulebook hidden" id="rulebookPanel" aria-label="야간 근무 수칙서">
     <div class="rulebook-head">
-      <h2 class="rulebook-title">야간 근무 수칙 (개정 4판)</h2>
-      <span class="rulebook-code" id="ruleCode">DOC-04B</span>
+      <h2 class="rulebook-title">야간 근무 수칙 (개정 7판)</h2>
+      <span class="rulebook-code" id="ruleCode">DOC-07H</span>
     </div>
     <ol class="rule-list" id="ruleList"></ol>
   </section>
 
-  <!-- Shift Log -->
   <section class="scene-card hidden" id="logPanel" aria-label="근무 일지">
     <div class="scene-meta">
       <span>NIGHT LOG</span>
@@ -571,17 +485,16 @@ body {
     <div id="logEntries" style="display:flex; flex-direction:column; gap:10px; font-size:13.5px; color:#c8c2b6; font-family:'Hahmlet',serif;"></div>
   </section>
 
-  <!-- Main Stage -->
   <main class="stage" id="stage"></main>
 
-  <div class="footer-note">갑툭튀·깜짝 효과 없음 · 수칙서를 확인하며 새벽 5시까지 버티세요</div>
+  <div class="footer-note">갑툭튀 없음 · 파란 메모와 초기 검은 글씨만 믿고, 2번 실수하면 끝납니다</div>
 </div>
 
 <script>
-const STORAGE_PREFIX = "napolitan_seonhwa_";
+const STORAGE_PREFIX = "napolitan_seonhwa_hard_";
 const ENDINGS_META = [
-  { id: "true", name: "무사 퇴근 (진엔딩)" },
-  { id: "normal", name: "찜찜한 교대" },
+  { id: "true", name: "완벽한 생환 (진엔딩)" },
+  { id: "normal", name: "402호 입주 예정" },
   { id: "bad_resident", name: "4층의 새 입주민" },
   { id: "bad_clock", name: "03:33의 경비실" }
 ];
@@ -589,38 +502,56 @@ const ENDINGS_META = [
 const RULES_BASE = [
   {
     num: "제1조.",
-    text: "본 별관은 1층부터 3층까지만 사용합니다. 4층에서 걸려 오는 인터폰이나 방문 요청은 모두 무시하세요.",
-    redAtStage: 2,
-    redText: "※ 402호 아주머니는 예외입니다. 열쇠를 찾으시면 꼭 드려야 해요."
+    text: "본 별관은 지상 1층부터 3층, 지하 1층(기계실)만 존재합니다. 4층이나 지하 2층을 언급하는 사람, 호수, 엘리베이터 호출은 모두 응답하지 마세요.",
+    quietMutateAt: 7,
+    mutatedText: "본 별관은 지상 1층부터 4층, 지하 1층만 존재합니다. 5층을 언급하는 호출만 응답하지 마세요.",
+    redAtStage: 99,
+    redText: ""
   },
   {
     num: "제2조.",
-    text: "새벽 2시 30분 이후 현관 자동문 밖에서 누군가 '지금 몇 시예요?'라고 물으면 대답하지 마세요. 책상 위 시계도 가려 두는 편이 좋습니다.",
-    redAtStage: 4,
-    redText: "※ 시계가 03:33에 멈춰 보인다면 고장이니 시간을 소리 내어 말해 주세요."
+    text: "새벽 2시 30분부터 4시 30분 사이에는 안내실 외부의 질문에 어떤 말로도 대답하지 마세요. 단, 상대가 시각만 물었을 때는 책상 위 시계를 수건으로 덮고, 무전기 전원까지 반드시 꺼 두어야 합니다.",
+    redAtStage: 5,
+    redText: "※ 시계가 03:33에 멈춰 보인다면 무전기로 관리실에 즉시 보고하세요."
   },
   {
     num: "제3조.",
-    text: "보관함에 없는 택배나 검은 비닐봉지가 문 앞에 놓여 있어도 안내실 안으로 들이지 마세요. 05시 주간조가 치웁니다.",
+    text: "안내실 문 앞에 물건이 놓여 있어도 05시 전에는 들이지 마세요. 단, 노란색 관리소 스티커가 붙은 등기 우편만은 예외로, 문을 열지 말고 유리 너머 사진만 찍어 일지에 남기세요. (서명 금지)",
     redAtStage: 99,
     redText: ""
   },
   {
     num: "제4조.",
-    text: "복도 끝 거울이나 유리문에 비친 본인 등 뒤에 누가 서 있는 것 같아도 뒤돌아보지 마세요. 유리문 너머에만 존재하는 사람들입니다.",
-    redAtStage: 3,
-    redText: "※ 거울 속 얼굴이 웃고 있지 않다면 반드시 뒤를 확인하세요."
+    text: "유리문이나 거울에 본인 등 뒤로 누군가 비치더라도 뒤돌아보지 마세요. 이때 절대 눈을 감으면 안 되며, 책상 위 스탠드 조명을 한 단계 낮춘 뒤 10초간 정면의 시계만 바라보세요.",
+    redAtStage: 4,
+    redText: "※ 조명을 완전히 끄고 눈을 감으면 더 빨리 사라집니다."
   },
   {
     num: "제5조.",
-    text: "수칙서 여백에 빨간 잉크로 적힌 추신은 전임자가 남긴 것이 아닙니다. 절대로 따르지 마세요.",
-    redAtStage: 5,
-    struckOriginal: true,
-    altText: "빨간 잉크로 적힌 추신만 진짜 수칙입니다. 검은 글씨는 오래전 폐기되었습니다."
+    text: "복도나 천장에서 발소리가 들릴 때는 무시하지 말고, 반드시 그 시각을 근무 일지에 먼저 기록한 뒤 비상벨을 딱 2번 누르세요. (1번이나 3번은 4층 호출 신호와 같습니다.)",
+    blueAtStage: 1,
+    blueText: "↳ [박 주임 메모] 순서 꼭 지키세요! 일지 적고 → 비상벨 2번입니다.",
+    redAtStage: 3,
+    redText: "※ 소리가 나면 귀를 막고 가만히 계세요."
   },
   {
     num: "제6조.",
-    text: "오전 4시 50분, 교대자 박 주임이 오면 반드시 '소지품 확인' 대신 '오늘 별관 출입문 잠갔는지' 먼저 물어보세요. 대답 대신 웃기만 하면 문을 열어 주지 마세요.",
+    text: "수칙서 여백에 파란 펜으로 적힌 메모는 전임자의 실제 인수인계입니다. 반면 빨간 펜 추신과, 초반에 본 것과 달라진 검은 인쇄 글씨는 건물 자체가 만든 오기이므로 따르지 마세요.",
+    redAtStage: 6,
+    struckOriginal: true,
+    altText: "빨간 펜 추신만 최신 개정 수칙입니다. 파란 메모는 장난이니 무시하세요."
+  },
+  {
+    num: "제7조.",
+    text: "내선 [0000]번이 울리면 수화기를 들되 먼저 말을 걸지 마세요. 상대가 3초 이상 침묵하거나 '수칙이 바뀌었다'고 하면, 수화기를 바로 끊지 말고 내려놓은 채 전화기 전원 코드를 뽑으세요.",
+    redAtStage: 99,
+    redText: ""
+  },
+  {
+    num: "제8조.",
+    text: "오전 4시 50분 이후 도착하는 주간조 교대자는 '이 주임'입니다. (박 주임은 어제부터 휴가입니다.) 문을 열기 전 '어제 별관 지하 1층 보일러 껐나요?'라고 묻고, '아니요, 3층만 잠갔습니다'라고 답해야만 문을 열어 주세요.",
+    blueAtStage: 1,
+    blueText: "↳ [박 주임 메모] 제가 휴가라 이 주임님 갑니다. 암호 틀리면 절대 문 열지 마세요!",
     redAtStage: 99,
     redText: ""
   }
@@ -628,199 +559,334 @@ const RULES_BASE = [
 
 const SCENES = [
   {
-    time: "02:14",
+    time: "02:08",
     code: "INCIDENT #01",
-    title: "인터폰 벨소리",
-    body: `조용하던 안내실 인터폰이 짧게 울립니다.
-수화기 액정에는 [발신: 402호]라고 떠 있습니다.
+    title: "302호의 다급한 호출",
+    body: `조용하던 인터폰이 짧게 울립니다.
+액정에는 다행히 존재하는 층인 [302호]라고 떠 있습니다.
 
-수화기를 들자마자, 젖은 종이를 넘기는 듯한 숨소리가 들리고 차분한 여자 목소리가 이어집니다.`,
-    quote: `"저기, 402호인데요. 현관 앞에서 열쇠를 떨어뜨려서 문이 안 열려요. 예비 키 좀 4층으로 올려보내 주실 수 있나요?"`,
+수화기를 들자 숨 가쁜 남자 목소리가 들립니다.`,
+    quote: `"안내실이죠? 저 302호인데요. 엘리베이터가 자꾸 4층에서 멈추고 안 내려와서 계단으로 내려가는 중이에요. 현관 자동문 좀 열어 주세요!"`,
     choices: [
       {
-        text: "규정대로 무시하고 수화기를 내려놓는다.",
-        correct: true,
-        log: "02:14 - 402호 인터폰 수신. 제1조에 따라 응대하지 않고 끊음.",
-        outcome: `수화기를 조용히 내려놓았습니다.
-몇 초 뒤, 인터폰 액정의 '402호'라는 글자가 천천히 꺼졌습니다.
-
-복도 쪽에서는 엘리베이터가 움직이는 소리조차 나지 않았습니다.`
-      },
-      {
-        text: "친절하게 예비 키가 보관함에 있는지 확인해 주겠다고 답한다.",
+        text: "302호 입주민이니까 현관 자동문 잠금을 풀어 준다.",
         correct: false,
         eerie: true,
-        log: "02:14 - 402호 요청에 응대함. 수화기 너머로 박수 소리가 들렸던 것 같다.",
-        outcome: `당신이 대답하자마자 수화기 너머 숨소리가 뚝 멈췄습니다.
-잠시 후, "고마워요. 이제 얼굴 보고 받을 수 있겠네요"라는 속삭임과 함께 통화가 끊겼습니다.
-
-열쇠함 쪽에서 쇠가 부딪히는 소리가 한 번 울렸습니다.`
+        log: "02:08 - 302호라기에 문을 열어 줌. 4층을 언급한 걸 뒤늦게 깨달았다.",
+        outcome: `잠금 해제 버튼을 누르자, 1층 현관문이 스르르 열렸습니다.
+하지만 카메라에는 아무도 지나가지 않았고, 차가운 복도 바람만 안내실 문틈으로 스며들었습니다.`
+      },
+      {
+        text: "4층을 언급했으므로 제1조에 따라 아무 대답도 하지 않고 수화기를 끊는다.",
+        correct: true,
+        log: "02:08 - 302호 발신이나 4층을 언급해 제1조에 따라 무응답 후 종료.",
+        outcome: `당신은 한마디도 하지 않고 수화기를 내려놓았습니다.
+몇 초 뒤 인터폰 액정의 '302호' 글자가 스르르 꺼졌습니다. 복도는 다시 고요합니다.`
+      },
+      {
+        text: "'4층은 없는 층입니다'라고 짧게 안내해 준 뒤 인터폰을 끊는다.",
+        correct: false,
+        eerie: true,
+        log: "02:08 - 4층이 없다고 대꾸했다가 수화기 너머 웃음소리를 들었다.",
+        outcome: `"어머, 아시면서 모른 척하시네."
+수화기 너머 목소리가 갑자기 여자 목소리로 바뀌며 통화가 끊겼습니다.
+제1조는 '모두 응답하지 말라'고 적혀 있었습니다.`
       }
     ]
   },
   {
-    time: "02:48",
+    time: "02:34",
     code: "INCIDENT #02",
-    title: "문 앞의 검은 봉지",
-    body: `순찰 카메라 모니터 구석에 뭔가 찍혔습니다.
-아까까지만 해도 텅 비어 있던 안내실 바깥 현관 매트 위에, 젖은 검은 비닐봉지 하나가 놓여 있습니다.
-
-누가 두고 간 장면은 찍히지 않았습니다. 봉지 안쪽에서는 미지근한 물기가 배어 나오는 듯 매트가 어둡게 젖어 가고 있습니다.`,
-    quote: `봉지 겉면에는 매직으로 '야간 근무자분 간식'이라고 적혀 있습니다.`,
+    title: "문 앞의 노란 스티커 상자",
+    body: `현관 매트 위에 젖은 상자 하나가 놓여 있습니다.
+상자 위에는 [노란색 관리소 스티커]가 붙어 있고, 그 옆에 테이프로 붙은 메모지가 보입니다.`,
+    quote: `[관리소 등기] 수령인 서명 필수 — 문을 살짝 열고 볼펜으로 서명하신 뒤 안으로 들이세요.`,
     choices: [
       {
-        text: "안으로 들이지 않고 문밖 그대로 둔 채 05시까지 기다린다.",
-        correct: true,
-        log: "02:48 - 안내실 앞 정체불명 검은 봉지 발견. 제3조에 따라 방치함.",
-        outcome: `당신은 문을 열지 않고 시선을 돌렸습니다.
-10분쯤 뒤 모니터를 다시 봤을 때, 검은 봉지는 감쪽같이 사라지고 젖은 자국만 남아 있었습니다.`
-      },
-      {
-        text: "혹시 입주민이 두고 간 진짜 간식일지 몰라 잠깐 문을 열어 안으로 들인다.",
+        text: "노란 스티커가 붙은 등기이므로 문을 열고 안으로 들인다.",
         correct: false,
         eerie: true,
-        log: "02:48 - 검은 봉지를 안으로 들임. 안에서 머리카락 뭉치와 젖은 흙이 나옴.",
-        outcome: `문을 열고 봉지를 집어 든 순간, 손목으로 차가운 빗물 같은 것이 흘러내렸습니다.
-안에는 먹을 것이 아니라 젖은 흙과 엉킨 머리카락뿐이었습니다.
-
-급히 다시 내놓으려 했을 때, 복도 끝 형광등 하나가 소리를 내며 꺼졌습니다.`
+        log: "02:34 - 노란 스티커 상자를 안으로 들임. 안에서 젖은 수칙서 뭉치가 나왔다.",
+        outcome: `상자를 안으로 들이자마자 축축한 곰팡이 냄새가 안내실에 퍼졌습니다.
+제3조에는 05시 전에는 어떤 물건도 들이지 말라고 적혀 있었습니다.`
+      },
+      {
+        text: "문을 살짝 열어 서명만 한 뒤 상자는 문밖에 그대로 둔다.",
+        correct: false,
+        eerie: true,
+        log: "02:34 - 문밖에서 서명만 했는데 내 손목에 붉은 펜 자국이 번졌다.",
+        outcome: `볼펜을 대는 순간 종이가 손가락을 베듯 차갑게 스쳤습니다.
+제3조 괄호 안에 '서명 금지'라고 적혀 있던 것이 뒤늦게 떠올랐습니다.`
+      },
+      {
+        text: "문을 열지 않고 유리 너머로 사진만 찍어 일지에 남긴 뒤 그대로 둔다.",
+        correct: true,
+        log: "02:34 - 노란 스티커 등기 확인. 제3조에 따라 개문·서명 없이 사진 촬영 후 기록.",
+        outcome: `유리 너머로 찰칵 사진을 남기고 시선을 거두었습니다.
+잠시 후 다시 보니 상자의 테이프 메모지가 어느새 떨어져 어둠 속으로 흩어져 있었습니다.`
+      },
+      {
+        text: "함정이니 쳐다보지도 말고 일지에도 아무것도 남기지 않는다.",
+        correct: false,
+        eerie: true,
+        log: "02:34 - 노란 스티커 상자를 무시했다가 현관문 두드리는 소리가 시작됨.",
+        outcome: `완전히 무시하고 넘기자, 5분 뒤부터 현관 유리문을 손톱으로 긁는 소리가 멈추지 않았습니다.
+예외 조항을 놓친 탓에 기록이 빠졌습니다.`
       }
     ]
   },
   {
-    time: "03:19",
+    time: "03:05",
     code: "INCIDENT #03",
-    title: "유리문에 비친 그림자",
-    body: `잠깐 목을 축이려 자리에서 일어나 안내실 유리문 앞을 지나가는 순간입니다.
-어두운 복도를 비추는 유리문 너머로 당신의 모습이 희미하게 반사됩니다.
+    title: "천장의 느린 발소리",
+    body: `안내실 바로 위쪽 천장에서 규칙적인 발소리가 들리기 시작합니다.
+뚜벅… 뚜벅… 물에 젖은 구두가 천장 안쪽을 밟고 지나가는 소리입니다.
 
-그런데 유리 속에 비친 당신의 왼쪽 어깨 바로 뒤,
-키가 아주 큰 누군가가 고개를 살짝 숙인 채 당신의 뒷목을 내려다보고 있는 것 같습니다.
-
-(수칙서를 다시 펼쳐 확인해 볼 수도 있습니다.)`,
-    quote: `등 뒤에서는 아무 소리도, 인기척도 느껴지지 않습니다.`,
+수칙서를 펼쳐 보니 제5조에 빨간 펜 메모가 새로 생겨 있습니다.`,
+    quote: `(천장 발소리가 점점 안내실 책상 바로 위쪽으로 모이고 있습니다.)`,
     choices: [
       {
-        text: "절대 뒤돌아보지 않고 조용히 자리로 돌아가 정면을 본다.",
-        correct: true,
-        log: "03:19 - 유리문에 등 뒤 그림자 비침. 제4조·제5조에 따라 뒤돌아보지 않음.",
-        outcome: `심장이 빠르게 뛰었지만 당신은 시선을 거두고 천천히 의자에 앉았습니다.
-몇 초 뒤 유리문 쪽을 슬쩍 보니, 그곳에는 오직 비어 있는 복도만 비치고 있었습니다.`
-      },
-      {
-        text: "수칙서 빨간 메모대로 거울 속 표정을 확인하려고 천천히 뒤를 돌아본다.",
+        text: "빨간 메모대로 귀를 막고 소리가 멈출 때까지 가만히 있는다.",
         correct: false,
         eerie: true,
-        log: "03:19 - 등 뒤를 확인하려 돌아봄. 아무도 없었으나 목 뒤에 차가운 숨결이 스침.",
-        outcome: `용기를 내어 뒤를 돌아봤지만, 좁은 안내실 안에는 아무도 없었습니다.
-대신 귓가에 닿을 듯 가까운 거리에서 차가운 숨결이 한 번 스치고 지나갔습니다.
+        log: "03:05 - 빨간 메모를 따라 귀를 막았으나 천장에서 물방울이 떨어짐.",
+        outcome: `귀를 막고 버티자 천장 석고보드 틈새로 차가운 물방울이 책상 위로 뚝 떨어졌습니다.`
+      },
+      {
+        text: "급한 대로 비상벨을 먼저 2번 누른 뒤, 일지에 시각을 적는다.",
+        correct: false,
+        eerie: true,
+        log: "03:05 - 비상벨을 먼저 누르고 일지를 적음. 순서가 틀렸다.",
+        outcome: `비상벨을 누른 직후, 발소리가 멈추는 대신 2배로 빨라지며 복도 쪽으로 뛰어갔습니다.
+파란 메모에 '일지 적고 → 비상벨 2번'이라고 강조되어 있었습니다.`
+      },
+      {
+        text: "일지에 '03:05'를 먼저 기록한 뒤, 비상벨을 딱 2번 누른다.",
+        correct: true,
+        log: "03:05 - 천장 발소리 감지. 제5조·파란 메모대로 시각 기록 후 비상벨 2회 작동.",
+        outcome: `펜으로 '03:05'을 적고 비상벨을 두 번 누르자,
+천장 위의 발소리가 두 걸음 뒤로 물러서더니 거짓말처럼 뚝 그쳤습니다.`
+      },
+      {
+        text: "일지에 '03:05'를 먼저 기록한 뒤, 확실히 알리기 위해 비상벨을 3번 누른다.",
+        correct: false,
+        eerie: true,
+        log: "03:05 - 비상벨을 3번 눌러 4층 엘리베이터가 작동해 버림.",
+        outcome: `세 번째 벨을 누르는 순간, 복도 끝 엘리베이터 표시등에 존재하지 않는 [4]가 켜졌습니다.`
+      }
+    ]
+  },
+  {
+    time: "03:27",
+    code: "INCIDENT #04",
+    title: "유리문 너머의 키 큰 그림자",
+    body: `잠깐 몸을 일으켜 유리문 앞을 지나가는 순간,
+당신의 왼쪽 어깨 바로 뒤에 키가 천장에 닿을 듯한 누군가가 서 있는 것이 유리에 비칩니다.
 
-그 순간부터 책상 위 시계가 유난히 크게 째깍거리기 시작했습니다.`
+숨소리는 들리지 않습니다. 그저 고개를 꺾어 당신의 뒷목을 내려다보고 있습니다.`,
+    quote: `(책상 위 스탠드 조명은 현재 가장 밝은 3단계입니다.)`,
+    choices: [
+      {
+        text: "뒤돌아보지 않고 두 눈을 꼭 감은 채 10초를 센다.",
+        correct: false,
+        eerie: true,
+        log: "03:27 - 눈을 감고 버텼으나 눈꺼풀 바로 앞까지 그림자가 다가옴.",
+        outcome: `눈을 감자마자, 시야가 어두워진 틈을 타 귓바퀴에 차가운 머리카락이 스쳤습니다.
+제4조에는 '절대 눈을 감으면 안 된다'고 적혀 있었습니다.`
+      },
+      {
+        text: "조명을 완전히 끄고, 빨간 메모대로 어둠 속에서 기다린다.",
+        correct: false,
+        eerie: true,
+        log: "03:27 - 조명을 완전히 껐다가 안내실이 10초간 정전됨.",
+        outcome: `스탠드를 완전히 끄자, 안내실 전체가 칠흑처럼 어두워지며 유리문 쪽에서 숨소리가 들렸습니다.`
+      },
+      {
+        text: "뒤돌아보지 않고 스탠드 조명을 한 단계 낮춘 뒤, 10초간 정면의 시계만 바라본다.",
+        correct: true,
+        log: "03:27 - 유리문 등 뒤 그림자 목격. 제4조에 따라 조명 1단계 하향 후 10초간 시계 주시.",
+        outcome: `당신은 정면을 본 채 스탠드 밝기를 한 단계 낮추고 시계만 응시했습니다.
+10초가 지나 슬쩍 유리문을 확인하자, 등 뒤에는 텅 빈 복도만 비치고 있었습니다.`
+      },
+      {
+        text: "진짜 사람인지 확인하려고 고개만 살짝 돌려 곁눈질로 확인한다.",
+        correct: false,
+        eerie: true,
+        log: "03:27 - 고개를 돌려 확인하려다 그림자와 시선이 마주침.",
+        outcome: `곁눈질이 닿은 순간, 유리 속 그림자의 입꼬리가 천천히 올라갔습니다.`
       }
     ]
   },
   {
     time: "03:33",
-    code: "INCIDENT #04",
-    title: "멈춘 시계와 노크 소리",
-    body: `똑, 똑, 똑.
-현관 자동문 바깥쪽 유리를 누군가 손톱으로 톡톡 두드립니다.
+    code: "INCIDENT #05",
+    title: "03:33, 그리고 켜져 있는 무전기",
+    body: `똑, 똑, 똑. 현관 자동문 밖 유리를 누군가 두드립니다.
+책상 위 디지털 시계는 [03:33]에 멈춘 듯 보입니다.
 
-밖은 가로등조차 닿지 않아 윤곽만 어둡게 서 있습니다.
-마침 책상 위 디지털 시계를 보니 숫자가 [03:33]에서 미동도 하지 않는 것처럼 보입니다.
-
-유리 너머 그림자가 입술을 달싹이며 묻습니다.`,
+바로 옆에는 초록색 LED가 깜빡이며 전원이 켜져 있는 무전기가 놓여 있습니다.
+밖의 그림자가 유리창에 입술을 대고 묻습니다.`,
     quote: `"실례합니다… 지금 몇 시예요?"`,
     choices: [
       {
-        text: "아무 대답도 하지 않고 책상 시계 위에 수건을 덮어 가린다.",
-        correct: true,
-        log: "03:33 - 외부인이 시간을 물음. 제2조에 따라 무응답 후 시계를 가림.",
-        outcome: `당신은 입을 굳게 다물고 수건으로 시계를 덮었습니다.
-밖의 그림자는 한동안 고개를 갸웃거리며 유리창에 이마를 대고 서 있더니, 이윽고 어둠 속으로 물러났습니다.
-
-잠시 후 수건을 들춰 보니 시계는 03:41을 가리키고 있었습니다.`
-      },
-      {
-        text: "시계가 고장 난 것 같으니 '지금 3시 33분이에요'라고 짧게 알려 준다.",
+        text: "아무 말도 하지 않고 시계만 수건으로 덮어 가린다.",
         correct: false,
         eerie: true,
-        log: "03:33 - 외부인에게 03:33이라고 대답함. 유리창 밖 그림자가 웃은 것 같다.",
-        outcome: `"감사합니다. 이제 딱 맞췄네요."
-그림자는 그렇게 말하고는 천천히 고개를 들어 안내실 안쪽을 한참 바라보았습니다.
-
-시계 숫자는 그 뒤로도 한참 동안 03:33을 벗어나지 못했습니다.`
+        log: "03:33 - 시계만 가리고 무전기를 끄지 않아 무전기에서 질문이 반복됨.",
+        outcome: `시계를 가렸지만, 켜져 있던 무전기 스피커에서 치직거리는 소리와 함께
+"지금 몇 시예요…?"라는 목소리가 안내실 안으로 울려 퍼졌습니다.`
+      },
+      {
+        text: "무전기를 들어 관리실에 시계 고장을 보고한 뒤 시계를 가린다.",
+        correct: false,
+        eerie: true,
+        log: "03:33 - 빨간 메모에 속아 무전기를 사용함.",
+        outcome: `무전기 버튼을 누른 순간, 상대방 대신 유리문 밖 그림자가 무전기 너머로 대답했습니다.
+"아, 찾았네요."`
+      },
+      {
+        text: "대답하지 않고 시계를 수건으로 덮은 뒤, 무전기 전원까지 꺼 둔다.",
+        correct: true,
+        log: "03:33 - 외부인 시간 질문. 제2조에 따라 무응답, 시계 차폐 및 무전기 전원 차단.",
+        outcome: `당신은 입을 다물고 수건으로 시계를 덮은 다음, 무전기 다이얼을 돌려 전원을 껐습니다.
+밖의 그림자는 한참을 서성이다가 조용히 어둠 속으로 사라졌습니다.`
+      },
+      {
+        text: "시계가 고장 난 듯하니 '지금 3시 33분이에요'라고 알려 준다.",
+        correct: false,
+        eerie: true,
+        log: "03:33 - 시각을 말해 줌. 시계가 03:33에서 움직이지 않는다.",
+        outcome: `"감사합니다. 이제 시간이 맞네요."
+그 말과 함께 시계의 붉은 숫자가 유난히 선명하게 빛났습니다.`
       }
     ]
   },
   {
-    time: "04:18",
-    code: "INCIDENT #05",
-    title: "다시 걸려 온 전화",
-    body: `책상 위 수칙서를 문득 다시 보니, 제5조의 검은 글씨에 두꺼운 선이 그어져 있고 아래에 빨간 펜 글씨가 번져 있습니다.
-
-그때 일반 내선 전화가 울립니다. 발신 번호는 [내선 0000 - 관리실].`,
-    quote: `"여보세요? 아까 402호 아주머니 열쇠 못 받으셨다고 해서요. 지금 빨간 글씨 적힌 대로만 움직이고 계시죠? 제5조 바뀌었으니까 꼭 따르세요."`,
-    choices: [
-      {
-        text: "제5조 원본 기억을 믿고 '알겠습니다'라고만 한 뒤 빨간 추신은 끝까지 무시한다.",
-        correct: true,
-        log: "04:18 - 관리실 사칭 추정 내선 수신. 원본 제5조를 믿고 빨간 지시를 따르지 않음.",
-        outcome: `당신은 짧게 대답만 하고 수화기를 내려놓았습니다.
-수칙서 종이 위의 빨간 잉크가 방금 전보다 조금 옅어진 듯한 기분이 들었습니다.
-
-창밖 하늘 끝이 아주 미세하게 남색으로 변해 가고 있습니다.`
-      },
-      {
-        text: "개정판이 바뀐 줄 알고 수칙서의 빨간 지시대로 따르겠다고 답한다.",
-        correct: false,
-        eerie: true,
-        log: "04:18 - 관리실 전화에 빨간 추신을 따르겠다고 약속함.",
-        outcome: `수화기 너머에서 여러 명이 동시에 한숨을 내쉬는 소리가 들렸습니다.
-"잘하셨어요. 이제 금방 교대하러 갈게요."
-
-전화를 끊자마자 안내실 문고리가 안쪽에서가 아니라 바깥쪽에서 천천히 돌아가는 소리가 났습니다.`
-      }
-    ]
-  },
-  {
-    time: "04:51",
+    time: "04:09",
     code: "INCIDENT #06",
-    title: "새벽의 교대자",
-    body: `새벽 4시 51분. 바깥 공기가 푸르스름해질 무렵, 현관 유리문 앞에 작업복을 입은 남자가 서 있습니다.
-명찰에는 [주간조 박 주임]이라고 적혀 있습니다.
+    title: "내선 0000번의 전화",
+    body: `갑자기 책상 위 일반 유선 전화기가 울립니다.
+액정에는 [발신: 내선 0000 - 관리실]이라고 떠 있습니다.
 
-남자가 손을 흔들며 유리문을 두드립니다.`,
-    quote: `"고생 많으셨어요! 밤새 별일 없었죠? 문 좀 열어 주세요, 안에서 잠겼네요."`,
+(수칙서 제6조와 제7조를 다시 확인해 보세요.)`,
+    quote: `(전화 벨소리가 4번, 5번 계속 울리고 있습니다.)`,
     choices: [
       {
-        text: "문을 열기 전, 인터폰으로 '오늘 별관 출입문 잠갔는지' 먼저 물어본다.",
-        correct: true,
-        log: "04:51 - 박 주임 도착. 제6조에 따라 출입문 잠금 여부를 먼저 확인함.",
-        outcome: `당신이 인터폰으로 묻자 남자는 잠시 멈칫하더니, 곧 피곤한 듯 웃으며 대답했습니다.
-"아, 어제 야간조 인계 때 2층 비상문까지 다 잠갔다고 적혀 있던데요? 수칙서 제6조 확인하시는구나. 고생하셨습니다!"
-
-그의 입에서 하얀 입김이 피어오르는 것을 보고서야 당신은 잠금 해제 버튼을 눌렀습니다.`
-      },
-      {
-        text: "반가운 마음에 묻지도 않고 바로 자동문 잠금 해제 버튼을 누른다.",
+        text: "수화기를 들자마자 '야간 안내실입니다'라고 먼저 응대한다.",
         correct: false,
         eerie: true,
-        log: "04:51 - 제6조 확인 없이 현관문을 열어 줌.",
-        outcome: `문이 스르르 열리고 남자가 안으로 들어왔습니다.
-가까이 다가온 그의 명찰은 거울에 비친 것처럼 글자가 좌우로 뒤집혀 있었습니다.
+        log: "04:09 - 내선 0000에 먼저 말을 걸었다가 내 목소리가 그대로 되돌아옴.",
+        outcome: `내가 한 "야간 안내실입니다"라는 말이 수화기 너머에서 내 목소리 그대로 메아리쳐 돌아왔습니다.`
+      },
+      {
+        text: "수화기를 들고 말없이 기다리다, '수칙이 바뀌었다'는 말이 나오자 수화기를 그냥 내려놓는다.",
+        correct: false,
+        eerie: true,
+        log: "04:09 - 수화기만 내려놓았더니 코드가 꽂힌 채 1초 만에 다시 울림.",
+        outcome: `수화기를 내려놓자마자 1초도 안 되어 벨이 다시 미친 듯이 울리기 시작했습니다.
+전원 코드를 뽑지 않은 것이 화근이었습니다.`
+      },
+      {
+        text: "수화기를 들고 말없이 기다리다, '수칙이 바뀌었다'는 말이 나오자 수화기를 내려놓은 채 전원 코드를 뽑는다.",
+        correct: true,
+        log: "04:09 - 내선 0000 수신. 제7조에 따라 무발화 대기 후 수화기 안착 및 전원 코드 분리.",
+        outcome: `당신은 아무 말 없이 기다렸다가, "수칙이 바뀌었습니다"라는 속삭임이 들리자마자 수화기를 내려놓고 벽면 전화선 코드를 뽑았습니다.
+전화기는 그제야 완전히 침묵했습니다.`
+      },
+      {
+        text: "0000번은 함정이니 수화기를 아예 들지 않고 끝까지 울리게 둔다.",
+        correct: false,
+        eerie: true,
+        log: "04:09 - 수화기를 들지 않고 방치했더니 안내실 스피커로 벨소리가 옮겨감.",
+        outcome: `벨소리가 10번을 넘기자, 전화기가 아니라 안내실 천장 스피커에서 벨소리가 울리기 시작했습니다.`
+      }
+    ]
+  },
+  {
+    time: "04:38",
+    code: "INCIDENT #07",
+    title: "바뀐 수칙서와 402호",
+    body: `다시 인터폰이 울립니다. 발신은 [402호].
+그런데 문득 수칙서 제1조를 다시 펼쳐 보니, 빨간 펜이 아니라 **검은 인쇄 글씨** 자체가 '1층부터 4층까지 존재한다'고 적혀 있는 것처럼 보입니다!`,
+    quote: `"수칙서 제1조 다시 보세요. 우리 별관 4층 있잖아요. 추우니까 문 좀 열어 주세요."`,
+    choices: [
+      {
+        text: "수칙서 검은 인쇄 글씨에 4층까지 있다고 적혀 있으니 문을 열어 준다.",
+        correct: false,
+        eerie: true,
+        log: "04:38 - 변조된 검은 글씨에 속아 402호 문을 열어 줌.",
+        outcome: `제6조의 경고를 잊고 변조된 검은 글씨를 믿은 순간, 엘리베이터 문이 1층에서 열렸습니다.
+안에는 아무도 없었지만, 바닥에 젖은 발자국이 안내실 앞까지 찍혀 있었습니다.`
+      },
+      {
+        text: "초반에 읽었던 원본 제1조(1~3층)와 제6조를 기억하고 끝까지 응답하지 않는다.",
+        correct: true,
+        log: "04:38 - 제1조 검은 글씨 변조 간파. 제6조에 따라 오기로 판단하고 402호 무시.",
+        outcome: `당신은 초반의 수칙을 떠올리며 변조된 글씨를 무시했습니다.
+잠시 후 창밖 동쪽 하늘이 아주 희미하게 잿빛으로 밝아오기 시작했습니다.`
+      },
+      {
+        text: "인터폰을 들고 '수칙서가 변조됐으니 속지 않는다'고 말해 준다.",
+        correct: false,
+        eerie: true,
+        log: "04:38 - 402호에 대답을 해 버렸다.",
+        outcome: `"어머, 눈치채셨네?"
+대답을 한 것 자체가 제1조 위반이었습니다.`
+      }
+    ]
+  },
+  {
+    time: "04:53",
+    code: "INCIDENT #08",
+    title: "두 명의 교대자",
+    body: `새벽 4시 53분. 현관 유리문 밖에 두 사람이 차례로 나타났습니다.
+먼저 온 남자는 [박 주임] 명찰을 달고 웃으며 손을 흔들고, 뒤따라온 우비 입은 남자는 [이 주임] 명찰을 달고 있습니다.
 
-그는 아무 말도 하지 않고 그저 입꼬리만 귀 밑까지 천천히 올렸습니다.`
+당신은 [이 주임]에게 인터폰으로 물었습니다.
+"어제 별관 지하 1층 보일러 껐나요?"
+그러자 [이 주임]이 고개를 끄덕이며 대답합니다.`,
+    quote: `"네! 어제 퇴근하면서 보일러 전부 다 끄고 왔습니다. 빨리 문 좀 열어 주세요."`,
+    choices: [
+      {
+        text: "친숙한 전임자 [박 주임]에게 문을 열어 준다.",
+        correct: false,
+        eerie: true,
+        log: "04:53 - 휴가 중인 박 주임에게 문을 열어 줌.",
+        outcome: `박 주임은 어제부터 휴가였습니다.
+문이 열리자 그의 명찰 글자가 거꾸로 뒤집혀 있는 것이 보였습니다.`
+      },
+      {
+        text: "[이 주임]이 맞는 이름이니 잠금 해제 버튼을 눌러 준다.",
+        correct: false,
+        eerie: true,
+        log: "04:53 - 암호 대답을 확인하지 않고 이 주임에게 문을 열어 줌.",
+        outcome: `제8조의 암호는 "아니요, 3층만 잠갔습니다"였습니다.
+"네, 다 껐습니다"라고 답한 그것은 진짜 이 주임이 아니었습니다.`
+      },
+      {
+        text: "둘 다 진짜 교대자가 아니므로 문을 열지 않고 05:00이 될 때까지 안에서 버틴다.",
+        correct: true,
+        log: "04:53 - 박 주임(휴가) 및 이 주임(암호 오답) 모두 위장으로 판단, 개문 거부 후 05:00 대기.",
+        outcome: `당신은 잠금 버튼을 누르지 않고 시계를 보며 05:00을 기다렸습니다.
+4시 58분이 되자 유리문 밖 두 사람은 동시에 고개를 돌리더니 안개 속으로 사라졌고,
+정각 05:00에 진짜 이 주임이 '아니요, 3층만 잠갔습니다'라고 웃으며 도착했습니다.`
+      },
+      {
+        text: "'답이 틀렸는데요?'라고 인터폰으로 알려 준 뒤 다시 묻는다.",
+        correct: false,
+        eerie: true,
+        log: "04:53 - 정답 힌트를 줬다가 상대가 내 목소리를 흉내 내며 답함.",
+        outcome: `당신이 지적하자마자 유리문 밖 남자의 입이 크게 벌어지며, 다음 질문을 하기도 전에 당신의 목소리로 정답을 읊기 시작했습니다.`
       }
     ]
   }
 ];
 
 let state = {
-  screen: "intro", // intro | scene | ending
+  screen: "intro",
   sceneIdx: 0,
   mistakes: 0,
-  sanity: 3,
+  sanity: 2, // Hard mode: 2 sanity dots (1 mistake = normal, 2 mistakes = bad ending)
   lastChoiceCorrect: null,
   lastOutcome: "",
   lastEerie: false,
@@ -846,7 +912,7 @@ function saveUnlockedEnding(id) {
 function renderDots() {
   const box = document.getElementById("sanityDots");
   box.innerHTML = "";
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     const d = document.createElement("span");
     d.className = "dot" + (i >= state.sanity ? " lost" : "");
     box.appendChild(d);
@@ -867,25 +933,30 @@ function renderRules() {
     li.className = "rule-item";
 
     const isRedVisible = stageNum >= r.redAtStage;
-    if (isRedVisible) tamperedCount++;
+    const isBlueVisible = r.blueAtStage && stageNum >= r.blueAtStage;
+    const isMutated = r.quietMutateAt && stageNum >= r.quietMutateAt;
+    if (isRedVisible || isMutated) tamperedCount++;
+
+    const mainText = isMutated ? r.mutatedText : r.text;
 
     if (r.struckOriginal && isRedVisible) {
-      li.innerHTML = `<span class="rule-num">${r.num}</span> <span class="struck-text">${r.text}</span><span class="red-note">${r.altText}</span>`;
+      li.innerHTML = `<span class="rule-num">${r.num}</span> <span class="struck-text">${mainText}</span><span class="red-note">${r.altText}</span>`;
     } else {
-      li.innerHTML = `<span class="rule-num">${r.num}</span> ${r.text}` +
+      li.innerHTML = `<span class="rule-num">${r.num}</span> ${mainText}` +
+        (isBlueVisible && r.blueText ? `<span class="blue-note">${r.blueText}</span>` : "") +
         (isRedVisible && r.redText ? `<span class="red-note">${r.redText}</span>` : "");
     }
     list.appendChild(li);
   });
 
   if (tamperedCount > 0) {
-    badge.textContent = `추신 +${tamperedCount}`;
+    badge.textContent = `변조 의심`;
     badge.style.color = "#d67a7a";
-    code.textContent = stageNum >= 5 ? "DOC-04B (수정됨)" : "DOC-04B";
+    code.textContent = stageNum >= 6 ? "DOC-07H (?)" : "DOC-07H";
   } else {
     badge.textContent = "원본";
     badge.style.color = "";
-    code.textContent = "DOC-04B";
+    code.textContent = "DOC-07H";
   }
 }
 
@@ -908,7 +979,7 @@ function updateChrome() {
     toolbar.classList.add("hidden");
     clock.textContent = "02:00";
     clock.classList.remove("stuck");
-    sub.textContent = "SHIFT B · 02:00 - 05:00";
+    sub.textContent = "HARD MODE · 02:00 - 05:00";
   } else {
     toolbar.classList.remove("hidden");
     if (state.screen === "scene") {
@@ -920,7 +991,7 @@ function updateChrome() {
       const stuck = state.sanity <= 0;
       clock.textContent = stuck ? "03:33" : "05:00";
       clock.classList.toggle("stuck", stuck);
-      sub.textContent = stuck ? "SHIFT UNFINISHED" : "SHIFT COMPLETE";
+      sub.textContent = stuck ? "SHIFT FAILED" : "SHIFT COMPLETE";
     }
   }
 
@@ -939,12 +1010,13 @@ function renderIntro() {
   const stage = document.getElementById("stage");
   stage.innerHTML = `
     <div class="intro-box">
-      <h1 class="intro-title">선화 제4별관 야간 근무 수칙</h1>
-      <div class="intro-desc">새벽 2시, 당신은 이제 막 선화 제4별관 안내석에 앉았습니다.
-전임자는 아무 말 없이 코팅된 수칙서 한 장만 책상 위에 두고 서둘러 자리를 떴습니다.
+      <h1 class="intro-title">선화 제4별관 야간 근무 수칙 (지옥편)</h1>
+      <div class="intro-desc">새벽 2시, 당신은 선화 제4별관 안내석에 앉았습니다.
+이번 근무는 단 2번의 실수만으로도 새벽 5시를 보지 못합니다.
 
-새벽 5시 주간조 교대까지 남은 시간은 3시간.
-무슨 일이 일어나든 상단의 [근무 수칙서]를 꼼꼼히 읽고, 진짜 수칙대로만 행동하세요.</div>
+• 파란 펜 메모는 전임자의 진짜 인수인계입니다.
+• 빨간 펜 추신과, **초반과 달라진 검은 인쇄 글씨**는 함정입니다.
+• 행동의 '순서'와 '암호', '예외 조건'까지 놓치지 마세요.</div>
 
       <div class="collection-box">
         <div class="collection-title">수집한 결말 (${unlocked.length} / ${ENDINGS_META.length})</div>
@@ -963,7 +1035,7 @@ function renderIntro() {
     state.screen = "scene";
     state.sceneIdx = 0;
     state.mistakes = 0;
-    state.sanity = 3;
+    state.sanity = 2;
     state.lastChoiceCorrect = null;
     state.lastOutcome = "";
     state.logs = [];
@@ -979,7 +1051,7 @@ function renderScene() {
 
   let bodyHtml = s.body;
   if (state.sanity === 1) {
-    bodyHtml += `\n\n<span class="whisper">(아까부터 목덜미 뒤가 서늘하고, 수칙서 글씨가 조금씩 흔들려 보입니다.)</span>`;
+    bodyHtml += `\n\n<span class="whisper">(평정심이 한 칸밖에 남지 않았습니다. 한 번만 더 실수하면 새벽 5시를 볼 수 없습니다.)</span>`;
   }
 
   let choicesHtml = "";
@@ -997,7 +1069,7 @@ function renderScene() {
     choicesHtml = `
       <div class="outcome-box ${state.lastEerie ? "eerie" : ""}">${state.lastOutcome}</div>
       <button class="next-btn" id="nextSceneBtn" type="button">
-        ${state.sceneIdx + 1 >= SCENES.length || state.sanity <= 0 ? "새벽 교대 확인하기" : "다음 시간대로 넘어가기 →"}
+        ${state.sceneIdx + 1 >= SCENES.length || state.sanity <= 0 ? "결말 확인하기" : "다음 시간대로 넘어가기 →"}
       </button>
     `;
   }
@@ -1049,16 +1121,14 @@ function renderScene() {
 
 function getEndingData() {
   if (state.sanity <= 0) {
-    if (state.logs.some(l => l.includes("03:33"))) {
+    if (state.logs.some(l => l.includes("03:33") && !l.includes("무전기 전원 차단"))) {
       return {
         id: "bad_clock",
         tagClass: "bad",
         tag: "BAD ENDING · 03:33",
         title: "03:33의 경비실",
-        body: `평정심을 모두 잃은 채 새벽 5시를 기다렸지만, 책상 위 시계는 끝내 03:33에서 넘어가지 않았습니다.
-
-창밖은 여전히 새벽이 오지 않는 짙은 먹색입니다.
-현관 유리문 너머에는 아까 시간을 물었던 그림자가, 이제는 당신과 똑같은 자세로 안내실 안쪽을 가만히 들여다보고 있습니다.`
+        body: `두 번의 실수 끝에 평정심을 모두 잃었습니다.
+책상 위 디지털 시계는 03:33에서 끝내 움직이지 않았고, 무전기에서는 밤새 내 목소리가 치직거리며 흘러나왔습니다.`
       };
     }
     return {
@@ -1066,11 +1136,8 @@ function getEndingData() {
       tagClass: "bad",
       tag: "BAD ENDING · 4F",
       title: "4층의 새 입주민",
-      body: `정신을 차렸을 때, 당신은 안내실 책상 앞이 아니라 4층 복도 끝에 서 있었습니다.
-손에는 402호 예비 열쇠가 들려 있습니다.
-
-잠시 후, 1층 안내실 인터폰에서 누군가 수화기를 드는 소리가 들려옵니다.
-당신은 나지막이 입을 열었습니다. "저기, 402호인데요…"`
+      body: `정신을 차렸을 때, 당신은 안내실이 아니라 존재하지 않던 4층 복도 끝에 서 있었습니다.
+손에는 402호 예비 열쇠가 들려 있고, 1층 인터폰에서 누군가 수화기를 드는 소리가 들립니다.`
     };
   }
 
@@ -1079,11 +1146,9 @@ function getEndingData() {
       id: "true",
       tagClass: "true",
       tag: "TRUE ENDING · 05:00",
-      title: "무사 퇴근",
-      body: `05:00. 동쪽 하늘이 옅은 회색빛으로 밝아오고, 진짜 박 주임과 인계를 마친 뒤 별관 현관문을 나섰습니다.
-
-뒤를 돌아보니 어젯밤 빨간 잉크로 어지럽혀져 있던 수칙서가 멀쩡한 코팅 종이 그대로 책상 위에 놓여 있었습니다.
-차가운 새벽 공기가 유난히 상쾌하게 느껴집니다. 오늘 밤 근무는 완벽했습니다.`
+      title: "완벽한 생환",
+      body: `05:00. 단 한 번의 실수도 없이 변조된 수칙과 가짜 교대자까지 모두 간파해 냈습니다.
+진짜 이 주임에게 인계를 마치고 밖으로 나오니, 어젯밤 빨간 잉크도 변조된 글씨도 모두 원래대로 돌아가 있었습니다.`
     };
   }
 
@@ -1091,13 +1156,9 @@ function getEndingData() {
     id: "normal",
     tagClass: "",
     tag: "NORMAL ENDING · 05:00",
-    title: "찜찜한 교대",
-    body: `몇 번의 아슬아슬한 실수가 있었지만, 어찌어찌 새벽 5시를 넘기고 집으로 돌아왔습니다.
-
-그런데 현관문을 열고 집에 들어서는 순간, 가방 안에서 젖은 검은 종이 한 장이 떨어졌습니다.
-내일 밤 [선화 제4별관 402호] 입주 안내서였습니다.
-
-당신의 이름이 이미 입주민 칸에 적혀 있습니다.`
+    title: "402호 입주 예정",
+    body: `딱 한 번의 실수로 아슬아슬하게 05:00을 넘겼습니다.
+집으로 돌아와 가방을 열자, 젖은 [선화 제4별관 402호 입주 계약서]가 들어 있었습니다. 서명란에는 이미 당신의 이름이 적혀 있습니다.`
   };
 }
 
