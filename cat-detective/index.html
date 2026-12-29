@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>냥냥 탐정 사무소 🔍</title>
+<style>
+/*
+  Three looks considered:
+  1. Noir detective desk (charcoal #1A1D24 with sepia paper)
+  2. Warm pastel tweed detective notebook (#FDF8EE cream paper, #3D312A espresso ink, #D97706 amber badge, #FF6B8B blossom accent)
+  3. Sky blue police board (#EFF6FF with navy pins)
+
+  Chosen look: Warm pastel tweed detective notebook (#FDF8EE paper, #3D312A ink, #D97706 brass magnifying-glass gold).
+  It keeps the 10 cats adorable and bright while feeling like an illustrated cozy mystery notebook.
+*/
+:root {
+  --bg: #FDF8EE;
+  --panel: #FFFFFF;
+  --ink: #3D312A;
+  --muted: #7F6D60;
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --pink: #FF6B8B;
+  --pink-soft: #FFE4EC;
+  --green: #10B981;
+  --border: #EBDCC8;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100dvh;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 820px) {
+  .app {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+    padding: 20px;
+  }
+  .topbar { grid-column: 1 / -1; }
+  .left-col { grid-column: 1; grid-row: 2; }
+  .right-col { grid-column: 2; grid-row: 2; }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-box h1 {
+  margin: 0;
+  font-family: 'Jua', sans-serif;
+  font-size: 23px;
+}
+
+.title-box p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.badge-pill {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 12px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.badge-pill .lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+.badge-pill .val { font-family: 'Jua', sans-serif; font-size: 18px; color: var(--amber); }
+
+.case-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.case-tab {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: 'Jua', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.case-tab.active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #fff;
+}
+
+.case-tab.solved {
+  border-color: var(--green);
+  color: #047857;
+}
+
+.case-tab.active.solved {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.left-col, .right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--panel);
+  border: 2.5px solid var(--border);
+  border-radius: 20px;
+  padding: 13px;
+  box-shadow: 0 8px 20px rgba(61, 49, 42, 0.06);
+}
+
+.case-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.case-story {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.clues-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  margin-bottom: 8px;
+  color: var(--amber);
+}
+
+.clue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.clue-item {
+  background: #FFFBF2;
+  border: 1.5px solid #F3DFC1;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.suspects-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.suspect-card {
+  background: var(--panel);
+  border: 2.5px solid var(--border);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.suspect-card:active { transform: scale(0.98); }
+.suspect-card.picked {
+  border-color: var(--pink);
+  background: #FFF6F9;
+}
+
+.suspect-card img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #FFD1DC;
+  flex-shrink: 0;
+}
+
+.sus-info { flex: 1; min-width: 0; }
+.sus-name {
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+
+.sus-quote {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: #FAF3E8;
+  padding: 6px 9px;
+  border-radius: 10px;
+}
+
+button.accuse-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 16px;
+  border: none;
+  background: var(--pink);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 107, 139, 0.25);
+}
+
+button.accuse-btn:disabled {
+  background: #DFD5C9;
+  color: #8D7D70;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.result-box {
+  display: none;
+  background: var(--panel);
+  border: 3px solid var(--green);
+  border-radius: 20px;
+  padding: 14px;
+  text-align: center;
+}
+
+.result-box.wrong { border-color: #EF4444; }
+.result-box.show { display: block; }
+
+.result-box img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--pink);
+  margin-bottom: 6px;
+}
+
+.result-box h3 {
+  margin: 0 0 6px;
+  font-family: 'Jua', sans-serif;
+  font-size: 20px;
+}
+
+.result-box p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.next-btn {
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: none;
+  background: var(--amber);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-box">
+      <h1>냥냥 탐정 사무소 🔍</h1>
+      <p>단서 3개와 고양이들의 "~다냥" 알리바이를 비교해 범인을 잡으세요!</p>
+    </div>
+    <div class="badge-pill">
+      <div class="lbl">해결한 사건</div>
+      <div class="val" id="solvedEl">0 / 5</div>
+    </div>
+  </header>
+
+  <div class="case-tabs" id="tabsEl" style="grid-column:1 / -1;"></div>
+
+  <div class="left-col">
+    <section class="card">
+      <div class="case-title" id="caseTitle"></div>
+      <div class="case-story" id="caseStory"></div>
+    </section>
+
+    <section class="card">
+      <div class="clues-title">🔎 현장 단서</div>
+      <div class="clue-list" id="clueList"></div>
+    </section>
+
+    <section class="result-box" id="resultBox">
+      <img id="resImg" src="" alt="범인">
+      <h3 id="resTitle"></h3>
+      <p id="resDesc"></p>
+      <button class="next-btn" id="nextBtn" type="button">다음 사건으로 →</button>
+    </section>
+  </div>
+
+  <div class="right-col">
+    <div class="suspects-grid" id="suspectsEl"></div>
+    <button class="accuse-btn" id="accuseBtn" type="button" disabled>범인을 선택해 주세요 👆</button>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  {
+    id: 1,
+    title: '사건 1. 황금 참치캔 실종 사건',
+    story: '아침에 일어나 보니 냉장고 맨 아래 칸에 숨겨둔 황금 참치캔이 사라졌다냥! 냉장고 앞에는 4마리가 지나간 흔적이 남아 있어요.',
+    clues: [
+      '🐾 냉장고 문에 노란 털실 조각이 하나 걸려 있었다.',
+      '❄️ 냉장고 앞 바닥에 따뜻하고 둥근 모자 자국이 찍혀 있다.',
+      '👀 범인은 "냉장고 근처엔 아예 안 갔다"고 거짓말하고 있다.'
+    ],
+    suspects: [
+      { id: 'c1', name: '기본 냥이', img: 'imgs/cat1_basic.png', quote: '난 거실 러그에서 낮잠만 잤다냥! 냉장고 소리도 못 들었다냥~' },
+      { id: 'c2', name: '안경 냥이', img: 'imgs/cat2_glasses.png', quote: '냉장고 앞을 지나가긴 했는데 우유만 꺼내고 바로 나왔다냥!' },
+      { id: 'c3', name: '방울모자', img: 'imgs/cat3_beanie.png', quote: '난 부엌 쪽엔 발도 안 들였다냥! 방울모자 쓰고 소파에 있었다냥!' },
+      { id: 'c7', name: '아카츠키', img: 'imgs/cat7_akatsuki.png', quote: '나도 참치캔 좋아하지만 오늘 아침엔 부엌 창문만 보고 있었다냥.' }
+    ],
+    culprit: 'c3',
+    confession: '들켰다냥…! 방울모자가 따뜻해서 잠깐 냉장고 문 열다가 냄새에 참지 못하고 먹어버렸다냥 😿'
+  },
+  {
+    id: 2,
+    title: '사건 2. 메이드 카페 딸기케이크 한 입 사건',
+    story: '메이드 냥이가 손님에게 내려고 만든 딸기케이크 위의 가장 큰 딸기가 사라졌다냥! 4마리 용의자 중 누가 몰래 먹었을까요?',
+    clues: [
+      '🍓 접시 옆에 빨간색과 파란색 셀로판지 빛 반사 조각이 떨어져 있다.',
+      '💬 범인은 입가에 생크림이 묻은 줄 모르고 말을 돌리고 있다.',
+      '🎬 범인은 사건 직전 거실에서 영화를 보고 있었다.'
+    ],
+    suspects: [
+      { id: 'c4', name: '하트 선글', img: 'imgs/cat4_heart.png', quote: '딸기케이크 예쁘다고 사진만 찍고 바로 나갔다냥♥' },
+      { id: 'c5', name: '3D 안경', img: 'imgs/cat5_3d.png', quote: '어? 내 입가엔 아무것도 안 묻었다냥! 난 영화만 봤다냥~' },
+      { id: 'c6', name: 'COOL 냥', img: 'imgs/cat6_cool.png', quote: '단 건 내 스타일 아니다냥. 난 물만 마셨다냥.' },
+      { id: 'c8', name: '메이드 냥', img: 'imgs/cat8_maid.png', quote: '내가 만든 케이크인데 내가 먹을 리가 없다냥!' }
+    ],
+    culprit: 'c5',
+    confession: '헤헤… 3D 안경 쓰고 보니까 딸기가 눈앞으로 튀어나오는 것 같아서 그만 한 입 먹어버렸다냥!'
+  },
+  {
+    id: 3,
+    title: '사건 3. 택배박스 구멍 뚫린 사건',
+    story: '집사가 아껴두던 새 택배박스에 커다란 발톱 구멍이 숭숭 뚫려 있다냥! 누가 신나서 물어뜯었을까요?',
+    clues: [
+      '📦 박스 입구 주변에 주황색 비늘 무늬 천 조각이 스쳐 있다.',
+      '🔥 범인은 "무섭게 생겨도 착하다"며 자기가 아니라고 우기고 있다.',
+      '🐾 박스 안에서 "크앙!" 하는 작은 소리가 들렸다는 제보가 있다.'
+    ],
+    suspects: [
+      { id: 'c1', name: '기본 냥이', img: 'imgs/cat1_basic.png', quote: '난 박스 안에 들어가서 얌전히 쉬기만 했다냥!' },
+      { id: 'c9', name: '공룡 후드', img: 'imgs/cat9_dino.png', quote: '크앙! 난 착한 공룡이라 박스 같은 건 절대 안 물어뜯는다냥!' },
+      { id: 'c6', name: 'COOL 냥', img: 'imgs/cat6_cool.png', quote: '박스는 시시해서 들어가지도 않았다냥.' },
+      { id: 'c2', name: '안경 냥이', img: 'imgs/cat2_glasses.png', quote: '난 택배 송장 번호만 확인하고 돌아섰다냥!' }
+    ],
+    culprit: 'c9',
+    confession: '크앙… 공룡 후드 입으니까 갑자기 힘 조절이 안 돼서 박스랑 한 판 싸워버렸다냥!'
+  },
+  {
+    id: 4,
+    title: '사건 4. 사라진 COOL 선글라스 사건',
+    story: 'COOL 냥이가 아끼는 검정 선글라스가 밤사이 감쪽같이 사라졌다냥! 대체 누가 가져갔을까요?',
+    clues: [
+      '🕶️ 선글라스 케이스 위에 구름 무늬 검은 망토 실밥이 남아 있다.',
+      '✨ 범인은 어두운 곳에서도 눈이 부시다며 선글라스를 탐냈다.',
+      '🌙 사건 시각은 밤 11시, 모두 불 끄고 있을 때였다.'
+    ],
+    suspects: [
+      { id: 'c4', name: '하트 선글', img: 'imgs/cat4_heart.png', quote: '난 내 하트 선글라스가 훨씬 예뻐서 필요 없다냥♥' },
+      { id: 'c10', name: '천사 냥이', img: 'imgs/cat10_angel.png', quote: '난 머리 위 링이 빛나서 밤에도 잘 보인다냥✨' },
+      { id: 'c7', name: '아카츠키', img: 'imgs/cat7_akatsuki.png', quote: '어둠 속의 임무 때문에 눈 보호 장비가 필요하긴 하다냥…' },
+      { id: 'c3', name: '방울모자', img: 'imgs/cat3_beanie.png', quote: '난 밤엔 모자 푹 눌러쓰고 바로 잤다냥!' }
+    ],
+    culprit: 'c7',
+    confession: '쿨럭… 망토랑 검정 선글라스가 너무 잘 어울려서 하루만 빌려 쓰려다 말 못 했다냥!'
+  },
+  {
+    id: 5,
+    title: '사건 5. 천사 냥이의 별사탕 주머니 사건',
+    story: '천사 냥이가 모두에게 나눠주려던 별사탕 주머니가 텅 비어 있다냥! 마지막 사건의 범인은 누구일까요?',
+    clues: [
+      '🍬 빈 주머니 옆에 분홍색 하트 모양 뱃지가 떨어져 있다.',
+      '☕ 범인은 "달콤한 게 너무 땡겼다"고 다른 데서 말한 적이 있다.',
+      '💝 범인은 별사탕 대신 하트 스티커 10장을 몰래 넣어두고 갔다.'
+    ],
+    suspects: [
+      { id: 'c4', name: '하트 선글', img: 'imgs/cat4_heart.png', quote: '달달한 게 땡기긴 했지만, 하트 스티커는 귀여워서 붙인 거다냥♥' },
+      { id: 'c8', name: '메이드 냥', img: 'imgs/cat8_maid.png', quote: '전 카페에서 설거지하느라 주머니 근처에도 못 갔다냥!' },
+      { id: 'c5', name: '3D 안경', img: 'imgs/cat5_3d.png', quote: '별사탕이 반짝거려서 보고 싶긴 했는데 먹진 않았다냥!' },
+      { id: 'c9', name: '공룡 후드', img: 'imgs/cat9_dino.png', quote: '별사탕은 너무 작아서 내 입맛엔 안 맞는다냥!' }
+    ],
+    culprit: 'c4',
+    confession: '들켰다냥♥ 별사탕이 너무 예뻐서 다 먹어버리고 미안해서 하트 스티커 10장 채워뒀다냥~'
+  }
+];
+
+let curIdx = 0;
+let pickedId = null;
+let solved = new Set(JSON.parse(localStorage.getItem('catdet_solved') || '[]'));
+
+function save() {
+  localStorage.setItem('catdet_solved', JSON.stringify([...solved]));
+}
+
+function renderTabs() {
+  const el = document.getElementById('tabsEl');
+  el.innerHTML = '';
+  CASES.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'case-tab' + (i === curIdx ? ' active' : '') + (solved.has(c.id) ? ' solved' : '');
+    b.textContent = (solved.has(c.id) ? '✓ ' : '') + `사건 ${c.id}`;
+    b.addEventListener('click', () => {
+      curIdx = i;
+      pickedId = null;
+      renderAll();
+    });
+    el.appendChild(b);
+  });
+  document.getElementById('solvedEl').textContent = `${solved.size} / ${CASES.length}`;
+}
+
+function renderCase() {
+  const c = CASES[curIdx];
+  document.getElementById('caseTitle').textContent = c.title;
+  document.getElementById('caseStory').textContent = c.story;
+
+  const cl = document.getElementById('clueList');
+  cl.innerHTML = '';
+  c.clues.forEach(txt => {
+    const d = document.createElement('div');
+    d.className = 'clue-item';
+    d.textContent = txt;
+    cl.appendChild(d);
+  });
+
+  const sg = document.getElementById('suspectsEl');
+  sg.innerHTML = '';
+  c.suspects.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'suspect-card' + (pickedId === s.id ? ' picked' : '');
+    card.innerHTML = `
+      <img src="${s.img}" alt="${s.name}">
+      <div class="sus-info">
+        <div class="sus-name">${s.name}</div>
+        <div class="sus-quote">"${s.quote}"</div>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      pickedId = s.id;
+      renderCase();
+    });
+    sg.appendChild(card);
+  });
+
+  const btn = document.getElementById('accuseBtn');
+  if (pickedId) {
+    const target = c.suspects.find(x => x.id === pickedId);
+    btn.disabled = false;
+    btn.textContent = `🚨 ${target.name}을(를) 범인으로 지목하기!`;
+  } else {
+    btn.disabled = true;
+    btn.textContent = '범인을 선택해 주세요 👆';
+  }
+}
+
+document.getElementById('accuseBtn').addEventListener('click', () => {
+  if (!pickedId) return;
+  const c = CASES[curIdx];
+  const picked = c.suspects.find(x => x.id === pickedId);
+  const rb = document.getElementById('resultBox');
+  rb.classList.add('show');
+
+  if (pickedId === c.culprit) {
+    rb.classList.remove('wrong');
+    solved.add(c.id);
+    save();
+    renderTabs();
+    document.getElementById('resImg').src = picked.img;
+    document.getElementById('resTitle').textContent = `정답이다냥! (${picked.name} 체포 완료 🔍)`;
+    document.getElementById('resDesc').textContent = `"${c.confession}"`;
+    document.getElementById('nextBtn').style.display = curIdx < CASES.length - 1 ? 'inline-block' : 'none';
+  } else {
+    rb.classList.add('wrong');
+    document.getElementById('resImg').src = picked.img;
+    document.getElementById('resTitle').textContent = `억울하다냥! (${picked.name}은 범인이 아님)`;
+    document.getElementById('resDesc').textContent = '현장 단서 3개랑 용의자들의 말투를 한 번 더 꼼꼼히 비교해 보세요!';
+    document.getElementById('nextBtn').style.display = 'none';
+  }
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (curIdx < CASES.length - 1) {
+    curIdx++;
+    pickedId = null;
+    document.getElementById('resultBox').classList.remove('show');
+    renderAll();
+  }
+});
+
+function renderAll() {
+  document.getElementById('resultBox').classList.remove('show');
+  renderTabs();
+  renderCase();
+}
+
+renderAll();
+</script>
+</body>
+</html>

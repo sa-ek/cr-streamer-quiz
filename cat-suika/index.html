@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>고양이 냥냥 합체! 🐾</title>
+<style>
+/*
+  Three looks considered:
+  1. Neon arcade claw machine (dark purple #1A102B with hot cyan & magenta LEDs)
+  2. Warm pastel cat-cafe wooden box (soft buttercream #FFF6EC, strawberry-pink #FF6B8B, honey #F59E0B)
+  3. Matcha tatami cushion (sage green #E6EFE6 with terracotta accents)
+
+  Chosen look: Warm pastel cat-cafe wooden box (#FFF6EC ground, #FF6B8B strawberry-pink primary, #4A3525 cocoa ink).
+  It matches the cream-colored cat mascot's cozy, squishy charm and keeps all 10 cat illustrations bright and joyful.
+*/
+:root {
+  --bg: #FFF6EC;
+  --panel: #FFFFFF;
+  --ink: #4A3525;
+  --muted: #8C6D58;
+  --pink: #FF6B8B;
+  --pink-soft: #FFE4EC;
+  --amber: #F59E0B;
+  --border: #F2DFCE;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 780px) {
+  .app {
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 16px;
+    padding: 20px;
+  }
+  .topbar { grid-column: 1 / -1; }
+  .board-wrap { grid-column: 1; grid-row: 2; }
+  .side-col { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 12px; }
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title-box h1 {
+  margin: 0;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.title-box p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.scores {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 11px;
+  text-align: center;
+  min-width: 72px;
+}
+
+.pill .lbl {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pill .val {
+  font-family: 'Jua', sans-serif;
+  font-size: 18px;
+  color: var(--pink);
+  line-height: 1.1;
+}
+
+.pill.best .val { color: var(--amber); }
+
+.board-wrap {
+  position: relative;
+  background: var(--panel);
+  border: 3px solid var(--border);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 10px 26px rgba(74, 53, 37, 0.08);
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.next-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--pink-soft);
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+}
+
+.next-box img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+}
+
+.next-box span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+button.ctrl {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+button.ctrl:active { transform: scale(0.95); }
+button.ctrl.primary {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFFDFB 0%, #FFF3E6 100%);
+  border: 2px solid #F3DEC8;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dex-card {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 10px 12px;
+}
+
+.dex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dex-count {
+  color: var(--pink);
+  font-family: 'Jua', sans-serif;
+}
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.dex-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border-radius: 12px;
+  background: #FFF9F2;
+  border: 1.5px solid #F4E3D3;
+  opacity: 0.38;
+  filter: grayscale(0.8);
+  transition: all 0.25s ease;
+}
+
+.dex-item.unlocked {
+  opacity: 1;
+  filter: none;
+  background: #FFFDF9;
+  border-color: #FFD1DC;
+}
+
+.dex-item img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dex-item .lv {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 10px;
+  background: rgba(255, 246, 236, 0.92);
+  backdrop-filter: blur(4px);
+  border-radius: 16px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.overlay.show { display: flex; }
+
+.overlay img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 4px solid var(--pink);
+  margin-bottom: 10px;
+}
+
+.overlay h2 {
+  margin: 0 0 6px;
+  font-family: 'Jua', sans-serif;
+  font-size: 26px;
+}
+
+.overlay p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.overlay button {
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 14px;
+  border: none;
+  background: var(--pink);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: 17px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-box">
+      <h1>고양이 냥냥 합체! 🐾</h1>
+      <p>같은 고양이끼리 톡! 합쳐서 천사 고양이까지 진화시켜 보세요</p>
+    </div>
+    <div class="scores">
+      <div class="pill">
+        <div class="lbl">점수</div>
+        <div class="val" id="scoreEl">0</div>
+      </div>
+      <div class="pill best">
+        <div class="lbl">최고</div>
+        <div class="val" id="bestEl">0</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="board-wrap">
+    <div class="hud-row">
+      <div class="next-box">
+        <img id="nextImg" src="imgs/cat1_basic.png" alt="다음 고양이">
+        <span id="nextName">다음: 아기 냥이</span>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl" id="soundBtn" type="button">🔊 소리</button>
+        <button class="ctrl primary" id="resetBtn" type="button">다시 하기</button>
+      </div>
+    </div>
+    <canvas id="game" width="400" height="520"></canvas>
+
+    <div class="overlay" id="overModal">
+      <img id="overImg" src="imgs/cat10_angel.png" alt="최고 고양이">
+      <h2 id="overTitle">게임 오버!</h2>
+      <p id="overDesc"></p>
+      <button id="retryBtn" type="button">한 판 더! 🐾</button>
+    </div>
+  </main>
+
+  <aside class="side-col">
+    <section class="dex-card">
+      <div class="dex-head">
+        <span>🐾 고양이 도감 (순서대로 진화!)</span>
+        <span class="dex-count" id="dexCount">1 / 10</span>
+      </div>
+      <div class="dex-grid" id="dexGrid"></div>
+    </section>
+  </aside>
+</div>
+
+<script>
+const CATS = [
+  { lv: 1, name: '기본 냥이', r: 19, score: 2, ring: '#F4A261', img: 'imgs/cat1_basic.png' },
+  { lv: 2, name: '안경 냥이', r: 24, score: 4, ring: '#E9C46A', img: 'imgs/cat2_glasses.png' },
+  { lv: 3, name: '방울모자', r: 30, score: 8, ring: '#FFD166', img: 'imgs/cat3_beanie.png' },
+  { lv: 4, name: '하트 선글', r: 36, score: 16, ring: '#FF6B8B', img: 'imgs/cat4_heart.png' },
+  { lv: 5, name: '3D 안경', r: 43, score: 32, ring: '#4CC9F0', img: 'imgs/cat5_3d.png' },
+  { lv: 6, name: 'COOL 냥', r: 50, score: 64, ring: '#4895EF', img: 'imgs/cat6_cool.png' },
+  { lv: 7, name: '아카츠키', r: 58, score: 128, ring: '#E63946', img: 'imgs/cat7_akatsuki.png' },
+  { lv: 8, name: '메이드 냥', r: 66, score: 256, ring: '#F78FB3', img: 'imgs/cat8_maid.png' },
+  { lv: 9, name: '공룡 후드', r: 75, score: 512, ring: '#FB8500', img: 'imgs/cat9_dino.png' },
+  { lv: 10, name: '천사 냥이', r: 85, score: 1024, ring: '#F5B700', img: 'imgs/cat10_angel.png' }
+];
+
+const images = [];
+CATS.forEach((c, i) => {
+  const im = new Image();
+  im.src = c.img;
+  images[i] = im;
+});
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const DANGER_Y = 82;
+
+let score = 0;
+let best = Number(localStorage.getItem('cat_suika_best') || 0);
+let unlocked = new Set(JSON.parse(localStorage.getItem('cat_suika_dex') || '[0]'));
+let soundOn = true;
+let audioCtx = null;
+
+function playPop(freq = 520, dur = 0.08) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+let balls = [];
+let particles = [];
+let floatTexts = [];
+let curType = 0;
+let nextType = 1;
+let aimX = W / 2;
+let canDrop = true;
+let gameOver = false;
+let dangerTimer = 0;
+let maxReached = 0;
+
+function pickDropType() {
+  return Math.floor(Math.random() * 4);
+}
+
+function updateHUD() {
+  document.getElementById('scoreEl').textContent = score;
+  document.getElementById('bestEl').textContent = best;
+  const nt = CATS[nextType];
+  document.getElementById('nextImg').src = nt.img;
+  document.getElementById('nextName').textContent = '다음: ' + nt.name;
+  renderDex();
+}
+
+function renderDex() {
+  const grid = document.getElementById('dexGrid');
+  grid.innerHTML = '';
+  CATS.forEach((c, idx) => {
+    const el = document.createElement('div');
+    el.className = 'dex-item' + (unlocked.has(idx) ? ' unlocked' : '');
+    el.innerHTML = `<img src="${c.img}" alt="${c.name}"><div class="lv">${idx + 1}. ${c.name}</div>`;
+    grid.appendChild(el);
+  });
+  document.getElementById('dexCount').textContent = `${unlocked.size} / ${CATS.length}`;
+}
+
+function unlockCat(idx) {
+  if (idx > maxReached) maxReached = idx;
+  if (!unlocked.has(idx)) {
+    unlocked.add(idx);
+    localStorage.setItem('cat_suika_dex', JSON.stringify([...unlocked]));
+  }
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+    const sp = 1.8 + Math.random() * 2.8;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
+  }
+}
+
+function dropBall() {
+  if (!canDrop || gameOver) return;
+  const c = CATS[curType];
+  const clampedX = Math.max(c.r + 6, Math.min(W - c.r - 6, aimX));
+  balls.push({
+    x: clampedX, y: 46, vx: (Math.random() - 0.5) * 0.4, vy: 0.5,
+    type: curType, r: c.r, age: 0, merged: false
+  });
+  unlockCat(curType);
+  playPop(380, 0.06);
+  canDrop = false;
+  curType = nextType;
+  nextType = pickDropType();
+  updateHUD();
+  setTimeout(() => { if (!gameOver) canDrop = true; }, 420);
+}
+
+function pointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const x = ((clientX - rect.left) / rect.width) * W;
+  const r = CATS[curType].r;
+  aimX = Math.max(r + 6, Math.min(W - r - 6, x));
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  pointerPos(e);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.buttons > 0 || e.pointerType === 'mouse') pointerPos(e);
+});
+canvas.addEventListener('pointerup', (e) => {
+  pointerPos(e);
+  dropBall();
+});
+
+document.getElementById('soundBtn').addEventListener('click', (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊 소리' : '🔇 음소거';
+});
+
+function resetGame() {
+  balls = [];
+  particles = [];
+  floatTexts = [];
+  score = 0;
+  maxReached = 0;
+  dangerTimer = 0;
+  gameOver = false;
+  canDrop = true;
+  curType = pickDropType();
+  nextType = pickDropType();
+  document.getElementById('overModal').classList.remove('show');
+  updateHUD();
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+document.getElementById('retryBtn').addEventListener('click', resetGame);
+
+function stepPhysics() {
+  const gravity = 0.36;
+  const substeps = 4;
+  for (let s = 0; s < substeps; s++) {
+    for (let b of balls) {
+      b.vy += gravity / substeps;
+      b.vx *= 0.996;
+      b.vy *= 0.996;
+      b.x += b.vx / substeps;
+      b.y += b.vy / substeps;
+      b.age += 1 / substeps;
+
+      if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.35; }
+      if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.35; }
+      if (b.y + b.r > H) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.22; b.vx *= 0.92; }
+    }
+
+    for (let i = 0; i < balls.length; i++) {
+      for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j];
+        if (a.merged || b.merged) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.r + b.r;
+        if (dist < minDist) {
+          if (a.type === b.type && a.type < CATS.length - 1) {
+            a.merged = true;
+            b.merged = true;
+            const nt = a.type + 1;
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+            const nc = CATS[nt];
+            balls.push({
+              x: Math.max(nc.r, Math.min(W - nc.r, mx)),
+              y: Math.min(H - nc.r, my),
+              vx: 0, vy: -1.5, type: nt, r: nc.r, age: 0, merged: false
+            });
+            score += nc.score;
+            if (score > best) {
+              best = score;
+              localStorage.setItem('cat_suika_best', String(best));
+            }
+            unlockCat(nt);
+            spawnParticles(mx, my, nc.ring);
+            floatTexts.push({ x: mx, y: my, text: `+${nc.score}`, life: 1 });
+            playPop(420 + nt * 55, 0.11);
+            updateHUD();
+          } else if (dist > 0.001) {
+            const overlap = minDist - dist;
+            const nx = dx / dist, ny = dy / dist;
+            const totalMass = a.r + b.r;
+            const ma = b.r / totalMass, mb = a.r / totalMass;
+            a.x -= nx * overlap * ma * 0.85;
+            a.y -= ny * overlap * ma * 0.85;
+            b.x += nx * overlap * mb * 0.85;
+            b.y += ny * overlap * mb * 0.85;
+
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const imp = -1.18 * vn * 0.5;
+              a.vx -= imp * nx; a.vy -= imp * ny;
+              b.vx += imp * nx; b.vy += imp * ny;
+            }
+          }
+        }
+      }
+    }
+    balls = balls.filter(b => !b.merged);
+  }
+
+  let overLine = balls.some(b => b.age > 75 && (b.y - b.r) < DANGER_Y);
+  if (overLine) {
+    dangerTimer++;
+    if (dangerTimer > 95 && !gameOver) {
+      gameOver = true;
+      const topCat = CATS[maxReached];
+      document.getElementById('overImg').src = topCat.img;
+      document.getElementById('overTitle').textContent = '냥냥 타워 완성! 🐾';
+      document.getElementById('overDesc').innerHTML = `최종 점수 <b>${score}점</b> · 최고 진화 <b>${topCat.name}</b><br>다시 도전해서 천사 냥이를 만나보세요!`;
+      document.getElementById('overModal').classList.add('show');
+    }
+  } else {
+    dangerTimer = Math.max(0, dangerTimer - 2);
+  }
+}
+
+function drawCatCircle(x, y, r, type, alpha = 1) {
+  const c = CATS[type];
+  const im = images[type];
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.save();
+  ctx.clip();
+  if (im && im.complete) {
+    ctx.drawImage(im, x - r, y - r, r * 2, r * 2);
+  } else {
+    ctx.fillStyle = c.ring;
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = c.ring;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function loop() {
+  if (!gameOver) stepPhysics();
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Danger line
+  ctx.save();
+  ctx.setLineDash([7, 6]);
+  ctx.strokeStyle = dangerTimer > 20 ? '#FF4D6D' : 'rgba(255, 107, 139, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, DANGER_Y);
+  ctx.lineTo(W, DANGER_Y);
+  ctx.stroke();
+  ctx.restore();
+
+  // Aim guide & preview cat
+  if (canDrop && !gameOver) {
+    const r = CATS[curType].r;
+    const cx = Math.max(r + 6, Math.min(W - r - 6, aimX));
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(140, 109, 88, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(cx, 46);
+    ctx.lineTo(cx, H);
+    ctx.stroke();
+    ctx.restore();
+    drawCatCircle(cx, 46, r, curType, 0.92);
+  }
+
+  for (let b of balls) {
+    drawCatCircle(b.x, b.y, b.r, b.type);
+  }
+
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+    if (p.life > 0) {
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+  particles = particles.filter(p => p.life > 0);
+
+  floatTexts.forEach(t => {
+    t.y -= 0.9; t.life -= 0.03;
+    if (t.life > 0) {
+      ctx.save();
+      ctx.globalAlpha = t.life;
+      ctx.font = 'bold 16px Jua, Pretendard, sans-serif';
+      ctx.fillStyle = '#FF6B8B';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.text, t.x, t.y);
+      ctx.restore();
+    }
+  });
+  floatTexts = floatTexts.filter(t => t.life > 0);
+
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+loop();
+</script>
+</body>
+</html>

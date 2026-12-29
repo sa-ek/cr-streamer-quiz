@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>냥냥 마을 키우기 🏡</title>
+<style>
+/*
+  Three looks considered:
+  1. Pixel fantasy RPG town (dark stone #1C2029 with gold borders)
+  2. Sunny meadow cat village (#E8F5E1 soft clover lawn, #FFFDF8 warm cottage cards, #FF7A96 cherry-blossom pink)
+  3. Autumn maple park (#FDF2E4 warm amber with rust leaves)
+
+  Chosen look: Sunny meadow cat village (#E8F5E1 clover lawn, #FFFDF8 cottage cards, #3E5438 forest-moss ink, #FF6B8B blossom pink).
+  It turns the screen into a peaceful living cat town where all 10 cats roam, chat with "~다냥", and grow together.
+*/
+:root {
+  --bg: #EEF7E8;
+  --lawn: #D8EFCF;
+  --lawn-dark: #B6DCAA;
+  --panel: #FFFDF8;
+  --ink: #354730;
+  --muted: #6C8265;
+  --pink: #FF6B8B;
+  --amber: #F59E0B;
+  --border: #D5E6CC;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100dvh;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 820px) {
+  .app {
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+    padding: 20px;
+  }
+  .topbar { grid-column: 1 / -1; }
+  .village-wrap { grid-column: 1; grid-row: 2; }
+  .manage-col { grid-column: 2; grid-row: 2; }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-box h1 {
+  margin: 0;
+  font-family: 'Jua', sans-serif;
+  font-size: 23px;
+}
+
+.title-box p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wallet {
+  display: flex;
+  gap: 6px;
+}
+
+.coin-pill {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 12px;
+  text-align: right;
+}
+
+.coin-pill .lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+.coin-pill .val { font-family: 'Jua', sans-serif; font-size: 18px; color: var(--amber); }
+.coin-pill.rate .val { color: var(--pink); }
+
+.village-wrap {
+  background: var(--panel);
+  border: 3px solid var(--border);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 10px 24px rgba(53, 71, 48, 0.08);
+}
+
+.village-stage {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  background: radial-gradient(circle at 50% 35%, #EBF8E3 0%, var(--lawn) 68%, #CBE7C0 100%);
+  border: 2px solid var(--lawn-dark);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.path-deco {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 52%;
+  height: 28px;
+  background: #F4E7D3;
+  border-radius: 999px;
+  opacity: 0.7;
+}
+
+.fac-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+}
+
+.fac-pin span {
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.88);
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin-top: 1px;
+  color: var(--ink);
+}
+
+.cat-actor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: left 1.4s ease-in-out, top 1.4s ease-in-out;
+  z-index: 2;
+}
+
+.cat-actor:active img { transform: scale(0.9); }
+
+.cat-bubble {
+  background: #FFFFFF;
+  border: 1.5px solid #F2D3DC;
+  border-radius: 10px;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  margin-bottom: 3px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.cat-actor.talk .cat-bubble {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cat-actor img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+  transition: transform 0.1s ease;
+}
+
+.cat-tag {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.85);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+.float-pop {
+  position: absolute;
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  color: var(--pink);
+  pointer-events: none;
+  z-index: 5;
+  animation: floatUp 0.75s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -32px) scale(1.1); }
+}
+
+.village-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.manage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--panel);
+  padding: 5px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+}
+
+.tab-btn {
+  min-height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--pink);
+  color: #FFFFFF;
+}
+
+.list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-row {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-row img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFD1DC;
+  flex-shrink: 0;
+}
+
+.card-row .icon-em {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #F4FBEF;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-info .nm {
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+}
+
+.card-info .desc {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+button.act-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--amber);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+button.act-btn.invite { background: var(--pink); }
+button.act-btn:disabled {
+  background: #D9E2D4;
+  color: #879881;
+  cursor: not-allowed;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-box">
+      <h1>냥냥 마을 키우기 🏡</h1>
+      <p>고양이를 쓰다듬고 캣닢을 모아 마을을 북적북적하게 키워 보세요</p>
+    </div>
+    <div class="wallet">
+      <div class="coin-pill rate">
+        <div class="lbl">초당 수익</div>
+        <div class="val" id="rateEl">+1</div>
+      </div>
+      <div class="coin-pill">
+        <div class="lbl">보유 캣닢</div>
+        <div class="val" id="coinsEl">0</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="village-wrap">
+    <div class="village-stage" id="stageEl">
+      <div class="path-deco"></div>
+    </div>
+    <div class="village-tip">
+      <span>🐾 마을 고양이를 톡! 누르면 쓰다듬기 보너스!</span>
+      <span id="popCountEl">입주 1 / 10</span>
+    </div>
+  </section>
+
+  <section class="manage-col">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCats" type="button">🐱 고양이 초대·키우기</button>
+      <button class="tab-btn" id="tabFac" type="button">🏠 마을 시설 짓기</button>
+    </div>
+    <div class="list-box" id="listEl"></div>
+  </section>
+</div>
+
+<script>
+const CAT_DATA = [
+  { id: 'c1', name: '기본 냥이', img: 'imgs/cat1_basic.png', baseCost: 0, baseRate: 2, lines: ['오늘 날씨 좋다냥!', '쓰다듬어 달라냥~', '마을이 평화롭다냥!'] },
+  { id: 'c2', name: '안경 냥이', img: 'imgs/cat2_glasses.png', baseCost: 30, baseRate: 5, lines: ['마을 설계 중이라냥!', '안경 잘 어울리냐냥?', '캣닢 계산 끝났다냥!'] },
+  { id: 'c3', name: '방울모자', img: 'imgs/cat3_beanie.png', baseCost: 90, baseRate: 11, lines: ['모자 따뜻하다냥~', '눈 오는 날엔 최고다냥!', '방울 흔들흔들이다냥!'] },
+  { id: 'c4', name: '하트 선글', img: 'imgs/cat4_heart.png', baseCost: 220, baseRate: 22, lines: ['다들 사랑스럽다냥♥', '오늘 기분 최고다냥!', '나 좀 귀엽지 않냐냥?'] },
+  { id: 'c5', name: '3D 안경', img: 'imgs/cat5_3d.png', baseCost: 500, baseRate: 42, lines: ['마을이 입체적이다냥!', '간식이 튀어나온다냥~', '신기한 세상이다냥!'] },
+  { id: 'c6', name: 'COOL 냥', img: 'imgs/cat6_cool.png', baseCost: 1100, baseRate: 80, lines: ['이 마을, 꽤 쿨하다냥.', '선글라스는 필수다냥.', '느긋하게 가자냥.'] },
+  { id: 'c7', name: '아카츠키', img: 'imgs/cat7_akatsuki.png', baseCost: 2400, baseRate: 150, lines: ['내가 이 마을을 지킨다냥!', '츄르의 힘은 위대하다냥.', '어둠 속에서도 빛난다냥!'] },
+  { id: 'c8', name: '메이드 냥', img: 'imgs/cat8_maid.png', baseCost: 5000, baseRate: 280, lines: ['주인님 어서 오세요다냥♥', '차 한 잔 준비했다냥~', '청소도 완벽하다냥!'] },
+  { id: 'c9', name: '공룡 후드', img: 'imgs/cat9_dino.png', baseCost: 11000, baseRate: 520, lines: ['크앙! 무섭지 않냐냥!', '사실은 착한 공룡이다냥~', '간식 주면 얌전하다냥!'] },
+  { id: 'c10', name: '천사 냥이', img: 'imgs/cat10_angel.png', baseCost: 25000, baseRate: 1000, lines: ['마을에 축복을 준다냥✨', '하늘에서 놀러왔다냥~', '모두 행복해져라냥✨'] }
+];
+
+const FAC_DATA = [
+  { id: 'f1', name: '츄르 가판대', em: '🐟', baseCost: 50, bonus: 4, x: 18, y: 24 },
+  { id: 'f2', name: '털실 놀이터', em: '🧶', baseCost: 260, bonus: 18, x: 78, y: 22 },
+  { id: 'f3', name: '포근 캣타워', em: '🏠', baseCost: 900, bonus: 55, x: 22, y: 74 },
+  { id: 'f4', name: '냥냥 찻집', em: '☕', baseCost: 3000, bonus: 170, x: 80, y: 75 },
+  { id: 'f5', name: '벚꽃 정원', em: '🌸', baseCost: 9500, bonus: 500, x: 50, y: 20 }
+];
+
+let coins = Number(localStorage.getItem('catvil_coins') || 20);
+let catLevels = JSON.parse(localStorage.getItem('catvil_cats') || '{"c1":1}');
+let facLevels = JSON.parse(localStorage.getItem('catvil_facs') || '{}');
+let curTab = 'cats';
+const actorMap = {};
+
+function saveState() {
+  localStorage.setItem('catvil_coins', String(Math.floor(coins)));
+  localStorage.setItem('catvil_cats', JSON.stringify(catLevels));
+  localStorage.setItem('catvil_facs', JSON.stringify(facLevels));
+}
+
+function getRatePerSec() {
+  let r = 0;
+  CAT_DATA.forEach(c => {
+    const lv = catLevels[c.id] || 0;
+    if (lv > 0) r += c.baseRate * lv;
+  });
+  FAC_DATA.forEach(f => {
+    const lv = facLevels[f.id] || 0;
+    if (lv > 0) r += f.bonus * lv;
+  });
+  return r;
+}
+
+function getCatCost(c) {
+  const lv = catLevels[c.id] || 0;
+  if (lv === 0) return c.baseCost;
+  const start = Math.max(15, c.baseCost || 15);
+  return Math.floor(start * Math.pow(1.45, lv));
+}
+
+function getFacCost(f) {
+  const lv = facLevels[f.id] || 0;
+  return Math.floor(f.baseCost * Math.pow(1.55, lv));
+}
+
+function renderStage() {
+  const stage = document.getElementById('stageEl');
+  stage.querySelectorAll('.fac-pin').forEach(e => e.remove());
+
+  FAC_DATA.forEach(f => {
+    const lv = facLevels[f.id] || 0;
+    if (lv > 0) {
+      const pin = document.createElement('div');
+      pin.className = 'fac-pin';
+      pin.style.left = f.x + '%';
+      pin.style.top = f.y + '%';
+      pin.innerHTML = `${f.em}<span>${f.name} Lv.${lv}</span>`;
+      stage.appendChild(pin);
+    }
+  });
+
+  let count = 0;
+  CAT_DATA.forEach((c, idx) => {
+    const lv = catLevels[c.id] || 0;
+    if (lv > 0) {
+      count++;
+      if (!actorMap[c.id]) {
+        const div = document.createElement('div');
+        div.className = 'cat-actor';
+        const rx = 18 + (idx * 17) % 64;
+        const ry = 32 + (idx * 23) % 48;
+        div.style.left = rx + '%';
+        div.style.top = ry + '%';
+        div.innerHTML = `
+          <div class="cat-bubble">${c.lines[0]}</div>
+          <img src="${c.img}" alt="${c.name}">
+          <div class="cat-tag">${c.name}</div>
+        `;
+        div.addEventListener('click', () => petCat(c, div));
+        stage.appendChild(div);
+        actorMap[c.id] = div;
+      }
+    }
+  });
+  document.getElementById('popCountEl').textContent = `입주 ${count} / ${CAT_DATA.length}`;
+}
+
+function petCat(c, div) {
+  const lv = catLevels[c.id] || 1;
+  const bonus = Math.max(2, Math.floor(c.baseRate * lv * 0.8));
+  coins += bonus;
+  saveState();
+  updateWallet();
+
+  const b = div.querySelector('.cat-bubble');
+  b.textContent = c.lines[Math.floor(Math.random() * c.lines.length)];
+  div.classList.add('talk');
+  clearTimeout(div._t);
+  div._t = setTimeout(() => div.classList.remove('talk'), 2200);
+
+  const stage = document.getElementById('stageEl');
+  const pop = document.createElement('div');
+  pop.className = 'float-pop';
+  pop.style.left = div.style.left;
+  pop.style.top = div.style.top;
+  pop.textContent = `♥ +${bonus}`;
+  stage.appendChild(pop);
+  setTimeout(() => pop.remove(), 750);
+}
+
+function roamCats() {
+  Object.values(actorMap).forEach(div => {
+    if (Math.random() < 0.55) {
+      div.style.left = (12 + Math.random() * 76) + '%';
+      div.style.top = (26 + Math.random() * 58) + '%';
+    }
+    if (Math.random() < 0.25 && !div.classList.contains('talk')) {
+      div.classList.add('talk');
+      setTimeout(() => div.classList.remove('talk'), 2000);
+    }
+  });
+}
+
+function renderList() {
+  const box = document.getElementById('listEl');
+  box.innerHTML = '';
+  if (curTab === 'cats') {
+    CAT_DATA.forEach(c => {
+      const lv = catLevels[c.id] || 0;
+      const cost = getCatCost(c);
+      const row = document.createElement('div');
+      row.className = 'card-row';
+      row.innerHTML = `
+        <img src="${c.img}" alt="${c.name}" style="${lv === 0 ? 'filter:grayscale(0.7);opacity:0.6;' : ''}">
+        <div class="card-info">
+          <div class="nm">${c.name} ${lv > 0 ? `<span style="color:#FF6B8B;">Lv.${lv}</span>` : '<span style="color:#888;font-size:12px;">(미입주)</span>'}</div>
+          <div class="desc">${lv > 0 ? `초당 +${c.baseRate * lv} 캣닢` : `초대하면 초당 +${c.baseRate} 캣닢!`}</div>
+        </div>
+        <button class="act-btn ${lv === 0 ? 'invite' : ''}" data-cost="${cost}" ${coins < cost ? 'disabled' : ''}>
+          ${lv === 0 ? `초대 (${cost})` : `레벨업 (${cost})`}
+        </button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        if (coins < cost) return;
+        coins -= cost;
+        catLevels[c.id] = lv + 1;
+        saveState();
+        renderStage();
+        renderList();
+        updateWallet();
+      });
+      box.appendChild(row);
+    });
+  } else {
+    FAC_DATA.forEach(f => {
+      const lv = facLevels[f.id] || 0;
+      const cost = getFacCost(f);
+      const row = document.createElement('div');
+      row.className = 'card-row';
+      row.innerHTML = `
+        <div class="icon-em">${f.em}</div>
+        <div class="card-info">
+          <div class="nm">${f.name} ${lv > 0 ? `<span style="color:#F59E0B;">Lv.${lv}</span>` : ''}</div>
+          <div class="desc">${lv > 0 ? `마을 수익 +${f.bonus * lv}/초` : `지으면 초당 +${f.bonus} 캣닢!`}</div>
+        </div>
+        <button class="act-btn" data-cost="${cost}" ${coins < cost ? 'disabled' : ''}>
+          ${lv === 0 ? `짓기 (${cost})` : `강화 (${cost})`}
+        </button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        if (coins < cost) return;
+        coins -= cost;
+        facLevels[f.id] = lv + 1;
+        saveState();
+        renderStage();
+        renderList();
+        updateWallet();
+      });
+      box.appendChild(row);
+    });
+  }
+}
+
+function updateWallet() {
+  document.getElementById('coinsEl').textContent = Math.floor(coins).toLocaleString();
+  document.getElementById('rateEl').textContent = `+${getRatePerSec().toLocaleString()}/초`;
+  document.querySelectorAll('#listEl button.act-btn').forEach(btn => {
+    const cost = Number(btn.getAttribute('data-cost'));
+    btn.disabled = coins < cost;
+  });
+}
+
+document.getElementById('tabCats').addEventListener('click', () => {
+  curTab = 'cats';
+  document.getElementById('tabCats').classList.add('active');
+  document.getElementById('tabFac').classList.remove('active');
+  renderList();
+});
+
+document.getElementById('tabFac').addEventListener('click', () => {
+  curTab = 'fac';
+  document.getElementById('tabFac').classList.add('active');
+  document.getElementById('tabCats').classList.remove('active');
+  renderList();
+});
+
+renderStage();
+renderList();
+updateWallet();
+
+setInterval(() => {
+  coins += getRatePerSec() / 2;
+  updateWallet();
+}, 500);
+
+setInterval(() => {
+  saveState();
+}, 4000);
+
+setInterval(roamCats, 2000);
+</script>
+</body>
+</html>
