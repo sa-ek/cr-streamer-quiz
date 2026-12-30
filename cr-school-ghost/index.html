@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>CR 구교사 괴담 🕯️</title>
+<style>
+  :root {
+    --bg: #08070d;
+    --panel: #101222;
+    --border-outer: #d8e2ff;
+    --border-inner: #495688;
+    --text: #f3f5ff;
+    --muted: #98a2c8;
+    --accent: #f45d75;
+    --gold: #f5d25c;
+    --cyan: #6ed0f2;
+    --green: #69d992;
+    --danger: #ff3f5f;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Galmuri11', 'Courier New', monospace;
+  }
+  #app {
+    width: 100%;
+    height: 100dvh;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Top HUD */
+  #hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 7px 8px;
+    background: #0c0e1b;
+    border-bottom: 2px solid #2b3356;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  #room-name {
+    color: var(--gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .hud-pill {
+    background: #171d36;
+    border: 1px solid #3c4874;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #hp-box { color: #ff6b81; letter-spacing: 1px; }
+  #charm-box { color: var(--gold); }
+  .hud-btn {
+    background: #1a203b;
+    color: var(--text);
+    border: 1px solid #495688;
+    border-radius: 3px;
+    padding: 3px 7px;
+    font-family: inherit;
+    font-size: 11px;
+    min-height: 28px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hud-btn:active { background: #2c3763; border-color: var(--gold); }
+  #memo-btn.has-new {
+    border-color: var(--gold);
+    color: var(--gold);
+    animation: pulse-border 1s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    50% { box-shadow: 0 0 8px rgba(245, 210, 92, 0.7); }
+  }
+
+  /* Stage wrapper */
+  #stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #040408;
+    overflow: hidden;
+  }
+  #stage.shake {
+    animation: screen-shake 0.34s linear;
+  }
+  @keyframes screen-shake {
+    0% { transform: translate(0, 0); }
+    15% { transform: translate(-6px, 4px); }
+    30% { transform: translate(6px, -5px); }
+    45% { transform: translate(-5px, -3px); }
+    60% { transform: translate(5px, 4px); }
+    75% { transform: translate(-3px, 2px); }
+    100% { transform: translate(0, 0); }
+  }
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+
+  /* Overlays for atmosphere */
+  #fade {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 20;
+  }
+  #damage-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(215, 18, 48, 0.62);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    z-index: 21;
+  }
+  #blackout {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 19;
+  }
+  #locker-view {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 18;
+    display: none;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.96) 36%, transparent 36%, transparent 43%, rgba(0,0,0,0.94) 43%, rgba(0,0,0,0.94) 57%, transparent 57%, transparent 64%, rgba(0,0,0,0.96) 64%, rgba(0,0,0,0.96) 100%);
+  }
+  #locker-view.open { display: block; }
+  #locker-label {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 10, 20, 0.9);
+    border: 1px solid #ff6b81;
+    color: #ffd3dc;
+    font-size: 11px;
+    padding: 5px 10px;
+    white-space: nowrap;
+  }
+
+  /* Hint toast */
+  #toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(12, 14, 30, 0.95);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 26;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #toast.danger {
+    border-color: var(--danger);
+    color: #ff99ab;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Objective strip */
+  #objective-bar {
+    background: #0d1020;
+    border-top: 1px solid #262e4d;
+    border-bottom: 1px solid #262e4d;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #objective-bar.alert {
+    background: #230c16;
+    color: #ff9eb0;
+    border-color: #7c243a;
+  }
+  #objective-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #charms-icons {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .charm-slot {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #171b31;
+    border: 1px solid #353f66;
+    font-size: 11px;
+    opacity: 0.3;
+  }
+  .charm-slot.got {
+    opacity: 1;
+    border-color: var(--gold);
+    background: #2b2740;
+  }
+
+  /* Classic RPG Maker Dialogue Window */
+  #dialog-wrap {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 32;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #dialog-wrap.open { display: flex; }
+  #choice-box {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    align-self: flex-end;
+    width: min(86%, 290px);
+  }
+  #choice-box.open { display: flex; }
+  .choice-btn {
+    background: rgba(16, 21, 48, 0.97);
+    border: 2px solid var(--border-outer);
+    box-shadow: inset 0 0 0 1px var(--border-inner), 0 4px 12px rgba(0,0,0,0.7);
+    color: #f4f6ff;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: left;
+    padding: 11px 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .choice-btn:active {
+    background: #2b356b;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .rpg-box {
+    background: rgba(12, 16, 38, 0.97);
+    border: 3px solid var(--border-outer);
+    box-shadow: inset 0 0 0 2px var(--border-inner), 0 6px 24px rgba(0,0,0,0.8);
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    min-height: 102px;
+    cursor: pointer;
+  }
+  #dialog-portrait {
+    width: 72px;
+    height: 82px;
+    flex-shrink: 0;
+    background: #070812;
+    border: 2px solid #495688;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #dialog-portrait.show { display: flex; }
+  #dialog-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: auto;
+  }
+  #dialog-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #dialog-name {
+    font-size: 12px;
+    color: var(--gold);
+  }
+  #dialog-name.danger { color: #ff6b81; }
+  #dialog-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #f4f6ff;
+    word-break: keep-all;
+    white-space: pre-wrap;
+    min-height: 42px;
+  }
+  #dialog-next {
+    align-self: flex-end;
+    font-size: 11px;
+    color: var(--cyan);
+    animation: blink 0.8s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  /* Controls */
+  #controls {
+    flex-shrink: 0;
+    background: #0a0c17;
+    padding: 11px 18px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: 50px 50px 50px;
+    grid-template-rows: 46px 46px 46px;
+    gap: 4px;
+  }
+  .pad-btn {
+    background: #1b2240;
+    border: 2px solid #455284;
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pad-btn:active, .pad-btn.active {
+    background: #303b6d;
+    border-color: var(--gold);
+    transform: translateY(1px);
+  }
+  .pad-empty { pointer-events: none; }
+  .action-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  #act-btn {
+    width: 98px;
+    height: 76px;
+    border-radius: 10px;
+    background: #8f2442;
+    border: 3px solid #f47a90;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #4d1022;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #act-btn.hide-mode {
+    background: #274469;
+    border-color: #82b8ff;
+    box-shadow: 0 4px 0 #12233b;
+  }
+  #act-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #4d1022;
+  }
+  .hint-mini {
+    font-size: 10px;
+    color: #7782ad;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 6, 12, 0.95);
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    gap: 12px;
+  }
+  .overlay.open { display: flex; }
+
+  #title-screen h1 {
+    margin: 0;
+    font-size: 25px;
+    color: var(--gold);
+    text-shadow: 0 3px 0 #5b1b2d, 0 0 18px rgba(244, 93, 117, 0.55);
+    line-height: 1.3;
+  }
+  .title-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .title-tag {
+    font-size: 11px;
+    color: #ff8ea1;
+    border: 1px solid #6b2639;
+    background: #210e17;
+    padding: 4px 10px;
+  }
+  .dot-lineup {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #121528;
+    border: 2px solid #3c4874;
+  }
+  .dot-char {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #c8d2f4;
+  }
+  .dot-sprite-box {
+    width: 48px;
+    height: 54px;
+    background-repeat: no-repeat;
+    background-size: 144px 54px;
+    background-position: 0 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    animation: bob 1.1s steps(2) infinite;
+  }
+  .dot-char:nth-child(2) .dot-sprite-box { animation-delay: 0.2s; }
+  .dot-char:nth-child(3) .dot-sprite-box { animation-delay: 0.4s; }
+  .dot-char:nth-child(4) .dot-sprite-box { animation-delay: 0.6s; }
+  .dot-char:nth-child(5) .dot-sprite-box { animation-delay: 0.8s; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .rpg-btn {
+    background: #202952;
+    color: #fff;
+    border: 3px solid var(--border-outer);
+    box-shadow: inset 0 0 0 2px var(--border-inner);
+    padding: 12px 24px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    min-height: 46px;
+  }
+  .rpg-btn.primary {
+    background: #a42848;
+    border-color: #ffd3dc;
+    box-shadow: inset 0 0 0 2px #6b152c;
+  }
+  .rpg-btn:active { transform: scale(0.97); }
+  .save-badge {
+    font-size: 11px;
+    color: var(--green);
+    min-height: 16px;
+  }
+
+  /* Puzzle / Memo Modal */
+  .puzzle-card {
+    background: #11162c;
+    border: 3px solid var(--border-outer);
+    box-shadow: inset 0 0 0 2px var(--border-inner);
+    padding: 16px;
+    width: 100%;
+    max-width: 320px;
+    max-height: 92%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .puzzle-title { font-size: 15px; color: var(--gold); margin: 0; }
+  .puzzle-desc { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+  #code-display {
+    background: #070914;
+    border: 2px solid #495688;
+    padding: 10px;
+    font-size: 22px;
+    letter-spacing: 8px;
+    color: var(--cyan);
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .key-btn {
+    background: #1e274a;
+    border: 2px solid #495688;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .key-btn:active { background: #36457d; border-color: var(--gold); }
+
+  /* Piano Puzzle */
+  .piano-keys {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .piano-btn {
+    background: #f5f5ff;
+    color: #16182a;
+    border: 2px solid #7e89b5;
+    border-bottom: 6px solid #aeb8df;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    min-height: 82px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    cursor: pointer;
+  }
+  .piano-btn:active {
+    background: #d8ecff;
+    border-bottom-width: 2px;
+    transform: translateY(3px);
+  }
+  #piano-seq {
+    min-height: 22px;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  #piano-warn {
+    font-size: 11px;
+    color: #ff8ea1;
+    min-height: 16px;
+  }
+
+  /* Memo list */
+  #memo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+  .memo-item {
+    background: #0b0e1e;
+    border: 1px solid #3c4874;
+    padding: 9px 10px;
+  }
+  .memo-head {
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .memo-body {
+    font-size: 11px;
+    color: #e2e8ff;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  /* Ending */
+  .ending-portraits {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ending-portraits img {
+    width: 52px;
+    height: 62px;
+    object-fit: contain;
+    background: #0a0c18;
+    border: 1px solid #495688;
+  }
+
+  @media (min-width: 720px) {
+    #app {
+      border-left: 2px solid #232a47;
+      border-right: 2px solid #232a47;
+    }
+    #controls { padding: 10px 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="hud-left">
+      <span id="room-name">1F 중앙 복도</span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-pill" id="charm-box">부적 0/4</span>
+      <span class="hud-pill" id="hp-box">♥♥♥</span>
+      <button class="hud-btn" id="memo-btn" type="button">수첩</button>
+      <button class="hud-btn" id="sound-btn" type="button">🔊</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="game-canvas" width="352" height="288"></canvas>
+    <div id="locker-view"><div id="locker-label">사물함 안에 숨는 중… (조사 버튼으로 나오기)</div></div>
+    <div id="blackout"></div>
+    <div id="fade"></div>
+    <div id="damage-flash"></div>
+    <div id="toast"></div>
+
+    <!-- RPG Dialogue + Choices -->
+    <div id="dialog-wrap">
+      <div id="choice-box"></div>
+      <div class="rpg-box" id="dialog-box">
+        <div id="dialog-portrait"><img id="dialog-img" src="" alt=""></div>
+        <div id="dialog-body">
+          <div id="dialog-name"></div>
+          <div id="dialog-text"></div>
+          <div id="dialog-next">▼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="title-screen" class="overlay open">
+      <div class="title-tag">학교괴담 심화판 · 추격전 & 함정 추가</div>
+      <h1>🕯️ CR 구교사 괴담</h1>
+      <div class="title-sub">
+        "붉은 글씨는 믿지 마라. 거울과 뒤쪽을 봐라."<br>
+        밤 11시 44분 구교사의 괴담을 파헤쳐<br>
+        봉인 부적 4개를 모아 정문으로 탈출하자!
+      </div>
+      <div class="dot-lineup">
+        <div class="dot-char"><div class="dot-sprite-box" style="background-image:url('imgs/dot_cpt.png')"></div><span>Cpt</span></div>
+        <div class="dot-char"><div class="dot-sprite-box" style="background-image:url('imgs/dot_mondo.png')"></div><span>Mondo</span></div>
+        <div class="dot-char"><div class="dot-sprite-box" style="background-image:url('imgs/dot_selly.png')"></div><span>Selly</span></div>
+        <div class="dot-char"><div class="dot-sprite-box" style="background-image:url('imgs/dot_ras.png')"></div><span>Ras</span></div>
+        <div class="dot-char"><div class="dot-sprite-box" style="background-image:url('imgs/dot_mainy.png')"></div><span>Mainy</span></div>
+      </div>
+      <button class="rpg-btn primary" id="start-btn" type="button">게임 시작</button>
+      <div class="save-badge" id="save-badge"></div>
+      <div style="font-size:10px;color:#6f7aa5;">이동: 방향키 / D-패드 · 조사·숨기: Space / 조사 · 수첩: 단서 확인</div>
+    </div>
+
+    <!-- Memo Notebook -->
+    <div id="memo-overlay" class="overlay">
+      <div class="puzzle-card">
+        <h2 class="puzzle-title">📓 괴담 수첩</h2>
+        <div id="memo-list"></div>
+        <button class="rpg-btn" id="memo-close" type="button">닫기</button>
+      </div>
+    </div>
+
+    <!-- Code Lock Puzzle -->
+    <div id="code-overlay" class="overlay">
+      <div class="puzzle-card">
+        <h2 class="puzzle-title">🔒 표본 보관함 자물쇠</h2>
+        <p class="puzzle-desc">
+          거꾸로 흐르는 시계의 4자리 숫자.<br>
+          <span style="color:#ff8ea1;">※ 붉은 글씨에 속으면 멘탈이 깎인다.</span>
+        </p>
+        <div id="code-display">----</div>
+        <div class="keypad" id="keypad"></div>
+        <button class="rpg-btn" id="code-close" type="button">닫기</button>
+      </div>
+    </div>
+
+    <!-- Piano Puzzle -->
+    <div id="piano-overlay" class="overlay">
+      <div class="puzzle-card">
+        <h2 class="puzzle-title">🎹 거꾸로 우는 피아노</h2>
+        <p class="puzzle-desc">
+          음악실 칠판의 악보와 붉은 메모를 떠올려<br>5개의 건반을 차례대로 누르자.
+        </p>
+        <div id="piano-seq">입력: -</div>
+        <div id="piano-warn"></div>
+        <div class="piano-keys">
+          <button class="piano-btn" data-note="도" type="button">도</button>
+          <button class="piano-btn" data-note="레" type="button">레</button>
+          <button class="piano-btn" data-note="미" type="button">미</button>
+          <button class="piano-btn" data-note="파" type="button">파</button>
+          <button class="piano-btn" data-note="솔" type="button">솔</button>
+        </div>
+        <button class="rpg-btn" id="piano-close" type="button">닫기</button>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="gameover-overlay" class="overlay">
+      <h1 style="color:#ff5e78;margin:0;font-size:23px;">👻 구교사에 삼켜졌다...</h1>
+      <div class="title-sub" id="gameover-desc">괴담의 함정과 그림자에게 멘탈이 모두 무너졌다.<br>단서를 기억하고 다시 도전해 보자.</div>
+      <button class="rpg-btn primary" id="retry-btn" type="button">처음부터 다시 시작</button>
+    </div>
+
+    <!-- Ending -->
+    <div id="ending-overlay" class="overlay">
+      <h1 id="ending-title" style="color:#f5d25c;margin:0;font-size:21px;">🌅 탈출 성공!</h1>
+      <div id="ending-badge" style="font-size:12px;color:#69d992;"></div>
+      <div class="ending-portraits">
+        <img src="imgs/cpt.png" alt="Cpt">
+        <img src="imgs/mondo.png" alt="Mondo">
+        <img src="imgs/selly.png" alt="Selly">
+        <img src="imgs/ras.png" alt="Ras">
+        <img src="imgs/mainy.png" alt="Mainy">
+      </div>
+      <div class="title-sub" id="ending-desc" style="max-width:300px;"></div>
+      <button class="rpg-btn primary" id="ending-retry" type="button">처음부터 다시 하기</button>
+    </div>
+  </div>
+
+  <div id="objective-bar">
+    <span id="objective-text">목표: 부적 4개를 찾아 1F 정문을 열자</span>
+    <div id="charms-icons">
+      <span class="charm-slot" id="slot-0" title="붉은 종이학">🪭</span>
+      <span class="charm-slot" id="slot-1" title="푸른 열쇠">🗝️</span>
+      <span class="charm-slot" id="slot-2" title="보라색 붓">🖌️</span>
+      <span class="charm-slot" id="slot-3" title="황금 악보">📜</span>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div class="dpad">
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="up" type="button">▲</button>
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="left" type="button">◀</button>
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="right" type="button">▶</button>
+      <div class="pad-empty"></div>
+      <button class="pad-btn" data-dir="down" type="button">▼</button>
+      <div class="pad-empty"></div>
+    </div>
+    <div class="action-side">
+      <button id="act-btn" type="button">조사</button>
+      <div class="hint-mini">NPC·반짝이는 곳 조사<br>사물함 앞에서는 숨기!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TILE = 32;
+  const COLS = 11;
+  const ROWS = 9;
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Audio
+  let audioCtx = null;
+  let soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+  function tone(freq, dur = 0.08, type = 'square', vol = 0.06, delay = 0) {
+    if (!soundOn || !audioCtx) return;
+    const t = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + dur);
+  }
+  const sfx = {
+    step: () => tone(115, 0.035, 'triangle', 0.028),
+    blip: () => tone(460 + Math.random() * 80, 0.032, 'square', 0.025),
+    door: () => { tone(165, 0.09, 'sawtooth', 0.04); tone(110, 0.16, 'triangle', 0.045, 0.08); },
+    locker: () => { tone(140, 0.07, 'square', 0.05); tone(90, 0.09, 'triangle', 0.05, 0.06); },
+    item: () => { tone(523, 0.09, 'square', 0.055, 0); tone(659, 0.09, 'square', 0.055, 0.09); tone(784, 0.2, 'square', 0.055, 0.18); },
+    hurt: () => { tone(140, 0.16, 'sawtooth', 0.09); tone(82, 0.28, 'sawtooth', 0.08, 0.09); },
+    spook: () => { tone(240, 0.12, 'sawtooth', 0.055); tone(172, 0.26, 'sawtooth', 0.045, 0.1); },
+    alert: () => { tone(620, 0.08, 'sawtooth', 0.07); tone(880, 0.14, 'sawtooth', 0.07, 0.07); },
+    beat: () => { tone(64, 0.09, 'sine', 0.12); tone(56, 0.11, 'sine', 0.09, 0.13); },
+    bell: () => { tone(392, 0.5, 'triangle', 0.08, 0); tone(293.66, 0.7, 'sawtooth', 0.04, 0.25); },
+    err: () => { tone(185, 0.12, 'sawtooth', 0.05); tone(131, 0.16, 'square', 0.05, 0.1); },
+    note: (n) => {
+      const m = { '도': 261.63, '레': 293.66, '미': 329.63, '파': 349.23, '솔': 392.00 };
+      tone(m[n] || 300, 0.26, 'triangle', 0.09);
+    },
+    win: () => {
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'triangle', 0.07, i * 0.11));
+    }
+  };
+
+  // Sprites & official unmodified portraits
+  const spriteNames = ['cpt', 'mondo', 'selly', 'ras', 'mainy', 'ghost'];
+  const sprites = {};
+  spriteNames.forEach(n => {
+    const img = new Image();
+    img.src = `imgs/dot_${n}.png`;
+    sprites[n] = img;
+  });
+  const PORTRAITS = {
+    cpt: 'imgs/cpt.png',
+    mondo: 'imgs/mondo.png',
+    selly: 'imgs/selly.png',
+    ras: 'imgs/ras.png',
+    mainy: 'imgs/mainy.png'
+  };
+
+  // Rooms
+  const ROOMS = {
+    hall1: {
+      name: '1F 중앙 복도',
+      floorColor: '#211e30',
+      floorAlt: '#272338',
+      wallColor: '#191b2d',
+      wallTop: '#2b304d',
+      light: 112,
+      map: [
+        '##WW#S#WW##',
+        '#F..CCC..L#',
+        '#...CCC..L#',
+        'D...CCC...D',
+        '#...CCC...#',
+        '#B..CCC..F#',
+        '#...CCC...#',
+        '#...CCC...#',
+        '#####E#####'
+      ],
+      doors: [
+        { x: 0, y: 3, to: 'infirmary', tx: 9, ty: 4 },
+        { x: 10, y: 3, to: 'science', tx: 1, ty: 4 },
+        { x: 5, y: 0, to: 'hall2', tx: 5, ty: 7 }
+      ],
+      npcs: [],
+      objs: [
+        { x: 1, y: 5, id: 'board1', sparkle: true },
+        { x: 5, y: 8, id: 'exit', sparkle: true },
+        { x: 9, y: 1, id: 'locker1_memo', sparkle: () => !state.flags.readLockerMemo },
+        { x: 9, y: 2, id: 'locker_hide', sparkle: false }
+      ],
+      ghost: null
+    },
+    infirmary: {
+      name: '1F 보건실',
+      floorColor: '#202633',
+      floorAlt: '#283040',
+      wallColor: '#1b2130',
+      wallTop: '#36425e',
+      light: 102,
+      map: [
+        '##WW###WW##',
+        '#K..K.....#',
+        '#...U...U.#',
+        '#...U...U.#',
+        '#.........D',
+        '#..T......#',
+        '#..T..U...#',
+        '#F....U..F#',
+        '###########'
+      ],
+      doors: [
+        { x: 10, y: 4, to: 'hall1', tx: 1, ty: 3 }
+      ],
+      npcs: [
+        { id: 'selly', name: 'Selly', sprite: 'selly', x: 6, y: 4 }
+      ],
+      objs: [
+        { x: 1, y: 1, id: 'med_cab', sparkle: () => !state.charms[0] },
+        { x: 4, y: 2, id: 'bed_1', sparkle: false },
+        { x: 4, y: 3, id: 'bed_1', sparkle: false },
+        { x: 8, y: 2, id: 'bed_2', sparkle: () => !state.flags.readBedNote },
+        { x: 8, y: 3, id: 'bed_2', sparkle: false },
+        { x: 6, y: 6, id: 'bed_3', sparkle: false },
+        { x: 6, y: 7, id: 'bed_3', sparkle: false }
+      ]
+    },
+    science: {
+      name: '1F 과학실',
+      floorColor: '#1b2326',
+      floorAlt: '#222d30',
+      wallColor: '#161f22',
+      wallTop: '#2e4347',
+      light: 100,
+      map: [
+        '##BBBBBBW##',
+        '#F.......K#',
+        '#..TT.TT..#',
+        '#.........#',
+        'D.........#',
+        '#..TT.TT..#',
+        '#.........#',
+        '#F.......F#',
+        '###########'
+      ],
+      doors: [
+        { x: 0, y: 4, to: 'hall1', tx: 9, ty: 3 }
+      ],
+      npcs: [
+        { id: 'mainy', name: 'Mainy', sprite: 'mainy', x: 5, y: 3 }
+      ],
+      objs: [
+        { x: 4, y: 0, id: 'sci_board', sparkle: true },
+        { x: 5, y: 0, id: 'sci_board', sparkle: false },
+        { x: 3, y: 0, id: 'sci_board', sparkle: false },
+        { x: 9, y: 1, id: 'sci_box', sparkle: () => !state.charms[1] }
+      ]
+    },
+    hall2: {
+      name: '2F 구교사 복도',
+      floorColor: '#221926',
+      floorAlt: '#2a1f30',
+      wallColor: '#1a1421',
+      wallTop: '#3c2742',
+      light: 90,
+      map: [
+        '##WW###WW##',
+        '#F..CCC..F#',
+        '#...CCC...#',
+        'D...CCC...D',
+        '#...CCC...#',
+        '#...CCC...#',
+        '#L..CCC..L#',
+        '#...CCC...#',
+        '#####S#####'
+      ],
+      doors: [
+        { x: 5, y: 8, to: 'hall1', tx: 5, ty: 1 },
+        { x: 0, y: 3, to: 'art', tx: 9, ty: 4 },
+        { x: 10, y: 3, to: 'music', tx: 1, ty: 4 }
+      ],
+      npcs: [
+        { id: 'mondo', name: 'Mondo', sprite: 'mondo', x: 4, y: 6 }
+      ],
+      objs: [
+        { x: 1, y: 6, id: 'locker_hide', sparkle: false },
+        { x: 9, y: 6, id: 'locker_hide', sparkle: false }
+      ],
+      ghost: {
+        x: 2, y: 2, minX: 1, maxX: 9, dir: 1, timer: 0, baseSpeed: 0.42, chasing: false
+      }
+    },
+    art: {
+      name: '2F 미술실',
+      floorColor: '#251e27',
+      floorAlt: '#2f2532',
+      wallColor: '#1e1824',
+      wallTop: '#45314f',
+      light: 98,
+      map: [
+        '##WW###WW##',
+        '#I...I...F#',
+        '#.........#',
+        '#..T...T..#',
+        '#.........D',
+        '#..T...T..#',
+        '#.........#',
+        '#F...K...I#',
+        '###########'
+      ],
+      doors: [
+        { x: 10, y: 4, to: 'hall2', tx: 1, ty: 3 }
+      ],
+      npcs: [
+        { id: 'ras', name: 'Ras', sprite: 'ras', x: 5, y: 4 }
+      ],
+      objs: [
+        { x: 1, y: 1, id: 'statue_left', sparkle: false },
+        { x: 5, y: 1, id: 'statue_mid', sparkle: false },
+        { x: 9, y: 7, id: 'statue_right', sparkle: () => !state.charms[2] && state.flags.readArtDiary },
+        { x: 5, y: 7, id: 'art_box', sparkle: () => !state.flags.readArtDiary }
+      ]
+    },
+    music: {
+      name: '2F 음악실',
+      floorColor: '#211b1e',
+      floorAlt: '#2a2226',
+      wallColor: '#1a1417',
+      wallTop: '#472c34',
+      light: 96,
+      map: [
+        '##WW#B#WW##',
+        '#F.......F#',
+        '#...PPP...#',
+        '#...PPP...#',
+        'D.........#',
+        '#..T...T..#',
+        '#..T...T..#',
+        '#F.......F#',
+        '###########'
+      ],
+      doors: [
+        { x: 0, y: 4, to: 'hall2', tx: 9, ty: 3 }
+      ],
+      npcs: [],
+      objs: [
+        { x: 5, y: 0, id: 'music_sheet', sparkle: () => !state.flags.readMusicSheet },
+        { x: 4, y: 3, id: 'piano', sparkle: () => !state.charms[3] },
+        { x: 5, y: 3, id: 'piano', sparkle: false },
+        { x: 6, y: 3, id: 'piano', sparkle: false }
+      ]
+    }
+  };
+
+  // Game State
+  const state = {
+    started: false,
+    room: 'hall1',
+    px: 5, py: 5,
+    dir: 'down',
+    stepFrame: 0,
+    moveCooldown: 0,
+    hp: 3,
+    invuln: 0,
+    hidden: false,
+    alertMode: false, // true when 4/4 charms collected (final chase!)
+    charms: [false, false, false, false], // 0:종이학, 1:열쇠, 2:붓, 3:악보
+    memos: [],
+    flags: {
+      readBoard: false,
+      readLockerMemo: false,
+      readBedNote: false,
+      readSciBoard: false,
+      readArtDiary: false,
+      readMusicSheet: false,
+      bed1Hit: false,
+      bed3Hit: false,
+      statueLeftHit: false,
+      statueMidHit: false,
+      metMondo: false,
+      metSelly: false,
+      metRas: false,
+      metMainy: false
+    },
+    pianoFails: 0,
+    flickerTimer: 0,
+    flickerLeft: 0,
+    beatTimer: 0,
+    heldDirs: [],
+    transitioning: false
+  };
+
+  const dust = Array.from({ length: 22 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vy: -0.18 - Math.random() * 0.25,
+    s: Math.random() < 0.7 ? 1 : 2,
+    a: 0.22 + Math.random() * 0.45
+  }));
+
+  function addMemo(id, title, body) {
+    if (state.memos.some(m => m.id === id)) return;
+    state.memos.push({ id, title, body });
+    document.getElementById('memo-btn').classList.add('has-new');
+    renderMemos();
+  }
+  function renderMemos() {
+    const list = document.getElementById('memo-list');
+    if (!state.memos.length) {
+      list.innerHTML = '<div class="puzzle-desc">아직 기록한 괴담 단서가 없다.<br>게시판·칠판·일지·사물함을 조사해 보자.</div>';
+      return;
+    }
+    list.innerHTML = state.memos.map(m =>
+      `<div class="memo-item"><div class="memo-head">${m.title}</div><div class="memo-body">${m.body}</div></div>`
+    ).join('');
+  }
+  renderMemos();
+
+  function loadBest() {
+    try {
+      const b = localStorage.getItem('cr_school_ghost_best');
+      const badge = document.getElementById('save-badge');
+      if (b === 'true') badge.textContent = '★ 진엔딩 달성 기록 있음!';
+      else if (b === 'normal') badge.textContent = '✓ 노멀 엔딩 클리어 기록 있음';
+      else badge.textContent = '';
+    } catch {}
+  }
+  loadBest();
+
+  function updateHUD() {
+    document.getElementById('room-name').textContent = ROOMS[state.room].name;
+    const count = state.charms.filter(Boolean).length;
+    document.getElementById('charm-box').textContent = `부적 ${count}/4`;
+    document.getElementById('hp-box').textContent = '♥'.repeat(state.hp) + '♡'.repeat(Math.max(0, 3 - state.hp));
+    state.charms.forEach((got, i) => {
+      document.getElementById(`slot-${i}`).classList.toggle('got', got);
+    });
+    const bar = document.getElementById('objective-bar');
+    bar.classList.toggle('alert', state.alertMode);
+    document.getElementById('objective-text').textContent = state.alertMode
+      ? '⚠ 비상! 그림자를 피해 1F 남쪽 정문으로 탈출하자!'
+      : `목표: 괴담 단서를 모아 봉인 부적 찾기 (${count}/4)`;
+    const act = document.getElementById('act-btn');
+    act.textContent = state.hidden ? '나오기' : '조사';
+    act.classList.toggle('hide-mode', state.hidden);
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isDanger = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('danger', isDanger);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  function triggerShake() {
+    const st = document.getElementById('stage');
+    st.classList.remove('shake');
+    void st.offsetWidth;
+    st.classList.add('shake');
+  }
+
+  function takeDamage(msg, reasonText) {
+    if (state.hp <= 0) return;
+    state.hp--;
+    state.invuln = 1.65;
+    sfx.hurt();
+    triggerShake();
+    const df = document.getElementById('damage-flash');
+    df.style.opacity = '1';
+    setTimeout(() => { df.style.opacity = '0'; }, 190);
+    updateHUD();
+    showToast(`${msg} (멘탈 -1)`, true);
+    if (state.hp <= 0) {
+      if (reasonText) document.getElementById('gameover-desc').innerHTML = reasonText;
+      setTimeout(() => {
+        if (!dlgActive) document.getElementById('gameover-overlay').classList.add('open');
+        else dlgOnEnd = () => document.getElementById('gameover-overlay').classList.add('open');
+      }, 260);
+    }
+  }
+
+  // Dialogue + Choices Queue
+  let dlgQueue = [];
+  let dlgActive = false;
+  let dlgTyping = false;
+  let dlgFullText = '';
+  let dlgShown = 0;
+  let dlgTypeTimer = null;
+  let dlgOnEnd = null;
+  let choicesActive = false;
+
+  function openDialog(lines, onEnd = null) {
+    dlgQueue = lines.slice();
+    dlgOnEnd = onEnd;
+    dlgActive = true;
+    choicesActive = false;
+    document.getElementById('choice-box').classList.remove('open');
+    document.getElementById('dialog-wrap').classList.add('open');
+    showNextLine();
+  }
+
+  function showChoices(choices) {
+    choicesActive = true;
+    const cb = document.getElementById('choice-box');
+    cb.innerHTML = '';
+    choices.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice-btn';
+      b.textContent = `▶ ${c.label}`;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio();
+        sfx.blip();
+        cb.classList.remove('open');
+        choicesActive = false;
+        dlgActive = false;
+        document.getElementById('dialog-wrap').classList.remove('open');
+        if (c.onPick) c.onPick();
+      });
+      cb.appendChild(b);
+    });
+    cb.classList.add('open');
+    document.getElementById('dialog-next').style.visibility = 'hidden';
+  }
+
+  function showNextLine() {
+    if (!dlgQueue.length) {
+      dlgActive = false;
+      document.getElementById('dialog-wrap').classList.remove('open');
+      const cb = dlgOnEnd;
+      dlgOnEnd = null;
+      if (cb) cb();
+      return;
+    }
+    const line = dlgQueue.shift();
+    const pWrap = document.getElementById('dialog-portrait');
+    const pImg = document.getElementById('dialog-img');
+    if (line.who && PORTRAITS[line.who]) {
+      pImg.src = PORTRAITS[line.who];
+      pWrap.classList.add('show');
+    } else {
+      pWrap.classList.remove('show');
+    }
+    const nameEl = document.getElementById('dialog-name');
+    nameEl.textContent = line.name || '';
+    nameEl.classList.toggle('danger', !!line.danger);
+    const txtEl = document.getElementById('dialog-text');
+    txtEl.textContent = '';
+    document.getElementById('dialog-next').style.visibility = 'visible';
+    dlgFullText = line.text;
+    dlgShown = 0;
+    dlgTyping = true;
+    clearInterval(dlgTypeTimer);
+    dlgTypeTimer = setInterval(() => {
+      dlgShown++;
+      txtEl.textContent = dlgFullText.slice(0, dlgShown);
+      if (dlgShown % 2 === 1) sfx.blip();
+      if (dlgShown >= dlgFullText.length) {
+        clearInterval(dlgTypeTimer);
+        dlgTyping = false;
+        if (line.choices) showChoices(line.choices);
+      }
+    }, 24);
+  }
+
+  function advanceDialog() {
+    if (!dlgActive || choicesActive) return;
+    if (dlgTyping) {
+      clearInterval(dlgTypeTimer);
+      document.getElementById('dialog-text').textContent = dlgFullText;
+      dlgTyping = false;
+      if (dlgQueue.length === 0 && window._pendingChoices) {
+        const pc = window._pendingChoices;
+        window._pendingChoices = null;
+        showChoices(pc);
+      }
+    } else {
+      showNextLine();
+    }
+  }
+  document.getElementById('dialog-box').addEventListener('click', () => {
+    ensureAudio();
+    advanceDialog();
+  });
+
+  function isModalOpen() {
+    return dlgActive ||
+      document.getElementById('title-screen').classList.contains('open') ||
+      document.getElementById('memo-overlay').classList.contains('open') ||
+      document.getElementById('code-overlay').classList.contains('open') ||
+      document.getElementById('piano-overlay').classList.contains('open') ||
+      document.getElementById('gameover-overlay').classList.contains('open') ||
+      document.getElementById('ending-overlay').classList.contains('open');
+  }
+
+  // Movement & collision
+  function isBlocked(roomKey, x, y) {
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return true;
+    const room = ROOMS[roomKey];
+    const ch = room.map[y][x];
+    if (room.doors.some(d => d.x === x && d.y === y)) return false;
+    if ('#WLBTUPIKF'.includes(ch) || ch === 'E') return true;
+    if (room.npcs.some(n => n.x === x && n.y === y)) return true;
+    return false;
+  }
+
+  function tryMove(dir) {
+    if (isModalOpen() || state.transitioning || state.hidden) return;
+    state.dir = dir;
+    let nx = state.px, ny = state.py;
+    if (dir === 'up') ny--;
+    else if (dir === 'down') ny++;
+    else if (dir === 'left') nx--;
+    else if (dir === 'right') nx++;
+
+    const room = ROOMS[state.room];
+    const door = room.doors.find(d => d.x === nx && d.y === ny);
+    if (door) {
+      changeRoom(door.to, door.tx, door.ty);
+      return;
+    }
+    if (!isBlocked(state.room, nx, ny)) {
+      state.px = nx;
+      state.py = ny;
+      state.stepFrame = state.stepFrame === 1 ? 2 : 1;
+      sfx.step();
+    }
+  }
+
+  function changeRoom(to, tx, ty) {
+    state.transitioning = true;
+    state.hidden = false;
+    document.getElementById('locker-view').classList.remove('open');
+    sfx.door();
+    const fade = document.getElementById('fade');
+    fade.style.opacity = '1';
+    setTimeout(() => {
+      state.room = to;
+      state.px = tx;
+      state.py = ty;
+      state.stepFrame = 0;
+      if (state.alertMode && to === 'hall1' && !ROOMS.hall1.ghost) {
+        ROOMS.hall1.ghost = { x: 5, y: 1, minX: 1, maxX: 9, dir: 1, timer: 0, baseSpeed: 0.34, chasing: true };
+      }
+      updateHUD();
+      fade.style.opacity = '0';
+      setTimeout(() => { state.transitioning = false; }, 180);
+    }, 220);
+  }
+
+  function toggleLockerHide() {
+    state.hidden = !state.hidden;
+    sfx.locker();
+    document.getElementById('locker-view').classList.toggle('open', state.hidden);
+    updateHUD();
+    showToast(state.hidden ? '사물함 안에 숨었다. 숨을 참자…' : '사물함에서 나왔다.');
+  }
+
+  // Interact
+  function interact() {
+    ensureAudio();
+    if (dlgActive) { advanceDialog(); return; }
+    if (isModalOpen() || state.transitioning) return;
+    if (state.hidden) { toggleLockerHide(); return; }
+
+    let tx = state.px, ty = state.py;
+    if (state.dir === 'up') ty--;
+    else if (state.dir === 'down') ty++;
+    else if (state.dir === 'left') tx--;
+    else if (state.dir === 'right') tx++;
+
+    const room = ROOMS[state.room];
+    const npc = room.npcs.find(n => n.x === tx && n.y === ty);
+    if (npc) { handleNPC(npc.id); return; }
+
+    const obj = room.objs.find(o => o.x === tx && o.y === ty);
+    if (obj) { handleObj(obj.id); return; }
+
+    if (state.room === 'hall1' && tx === 5 && ty === 8) {
+      handleObj('exit');
+    }
+  }
+
+  function handleNPC(id) {
+    if (id === 'selly') {
+      if (!state.flags.metSelly) {
+        state.flags.metSelly = true;
+        openDialog([
+          { who: 'selly', name: 'Selly', text: '어, Cpt! 불 다 꺼졌네… 여기 보건실 공기가 이상하게 차갑다.' },
+          { who: 'selly', name: 'Selly', text: '아까 약품 캐비닛 열려다가 붉은 실이 묶인 상자가 움직이는 걸 봤어.' },
+          { who: 'selly', name: 'Selly', text: '오른쪽 위 침대 베개 밑에 메모가 있는 것 같은데, 함부로 딴 침대는 건드리지 마.' },
+          { who: 'cpt', name: 'Cpt', text: '응, 오른쪽 위 침대부터 확인해 볼게.' }
+        ]);
+      } else {
+        openDialog([
+          { who: 'selly', name: 'Selly', text: state.charms[0]
+            ? '오, 종이학 찾았구나! 과학실 칠판의 붉은 글씨는 조심해.'
+            : '오른쪽 위 침대부터 봐! 다른 침대 커튼은 건드리지 마.' }
+        ]);
+      }
+    } else if (id === 'mainy') {
+      if (!state.flags.metMainy) {
+        state.flags.metMainy = true;
+        openDialog([
+          { who: 'mainy', name: 'Mainy', text: '으악! Cpt였구나… 심장 떨어질 뻔했어.' },
+          { who: 'mainy', name: 'Mainy', text: '칠판에 빨간 분필로 11:44라고 써 있는데, 저거 함정이래. 누르면 바로 당한대.' },
+          { who: 'mainy', name: 'Mainy', text: '진짜 멈춘 시계 메모는 1층 중앙 복도 사물함에서 본 것 같아. 거울 속 숫자처럼 읽어야 한다던데…' },
+          { who: 'cpt', name: 'Cpt', text: '아, 1층 복도 사물함 메모 봐야겠다. 고마워.' }
+        ]);
+      } else {
+        openDialog([
+          { who: 'mainy', name: 'Mainy', text: state.charms[1]
+            ? '다행이다, 열쇠 찾았네! 이제 2층 올라가 보자.'
+            : '붉은 분필 숫자 1144는 함정이야! 1F 복도 사물함 메모를 뒤집어서 입력해 봐.' }
+        ]);
+      }
+    } else if (id === 'mondo') {
+      if (!state.flags.metMondo) {
+        state.flags.metMondo = true;
+        openDialog([
+          { who: 'mondo', name: 'Mondo', text: '야 Cpt, 뭐 해. 불 다 꺼졌는데 귀찮게.' },
+          { who: 'cpt', name: 'Cpt', text: '어, 형 왔어? 부적 4개 다 모아야 정문이 열린대.' },
+          { who: 'mondo', name: 'Mondo', text: '하… 별걸 다 시키네. 저 위 그림자, 가까이 가면 눈 번쩍이면서 쫓아오니까 조심해.' },
+          { who: 'mondo', name: 'Mondo', text: '위험하면 양옆 사물함에 들어가 숨어. 지나갈 때까지 참으면 안 들키더라. 미술실은 왼쪽, 음악실은 오른쪽.' }
+        ]);
+      } else {
+        openDialog([
+          { who: 'mondo', name: 'Mondo', text: state.charms[2] && state.charms[3]
+            ? '2층 건 다 찾았네. 빨리 내려가, 여기 공기 찝찝해.'
+            : '쫓아오면 양옆 사물함에 숨어. 미술실 왼쪽, 음악실 오른쪽.' }
+        ]);
+      }
+    } else if (id === 'ras') {
+      if (!state.flags.metRas) {
+        state.flags.metRas = true;
+        openDialog([
+          { who: 'ras', name: 'Ras', text: 'Cpt, 여기 미술실 진짜 소름 돋아… 아까 뒤돌아봤는데 석고상 고개 위치가 바뀌어 있었어!' },
+          { who: 'ras', name: 'Ras', text: '밑에 물감 상자 일지에 진짜 저주받은 석고상이 적혀 있었는데, 무서워서 제대로 못 읽었어.' },
+          { who: 'cpt', name: 'Cpt', text: '알았어, 일지부터 읽어 보고 고를게.' }
+        ]);
+      } else {
+        openDialog([
+          { who: 'ras', name: 'Ras', text: state.charms[2]
+            ? '와… 눈 마주치면 안 된다는 거 진짜였구나! 이제 음악실 가 보자.'
+            : '아래 물감 상자 일지 꼭 읽어 보고 골라. 잘못 건드리면 위험해!' }
+        ]);
+      }
+    }
+  }
+
+  function handleObj(id) {
+    if (id === 'board1') {
+      state.flags.readBoard = true;
+      addMemo('board1', '📋 야간 당직 수칙', '1. 붉은 글씨와 붉은 실은 믿지 말 것.\n2. 그림자가 눈을 뜨면 양옆 사물함에 숨을 것.\n3. 부적 4개를 모두 모으면 즉시 정문으로 뛸 것.');
+      openDialog([
+        { name: '야간 당직 수칙', text: '[공지] 자정이 되기 전 봉인 부적 4개를 모아 정문으로 탈출하세요.' },
+        { name: '붉은 글씨 주의', danger: true, text: '수칙 1: 붉은 분필·붉은 실·거짓 메모를 믿지 말 것.\n수칙 2: 그림자가 다가오면 사물함 안에서 숨을 참을 것.' },
+        { name: '수첩 기록', text: '괴담 수첩에 [야간 당직 수칙]을 기록했다.' }
+      ]);
+    } else if (id === 'locker1_memo') {
+      if (!state.flags.readLockerMemo) {
+        state.flags.readLockerMemo = true;
+        sfx.item();
+        addMemo('clock', '🕰️ 사물함 찢어진 메모', '진짜 시계는 [ 03 : 27 ]에 멈췄다.\n거울 속에서는 숫자가 거꾸로 흐른다.');
+        openDialog([
+          { name: '사물함 안 메모', text: '먼지 사이에서 찢어진 수첩 조각을 찾았다!' },
+          { name: '찢어진 메모', text: '"진짜 구교사 시계는 [ 03 : 27 ]에 멈췄다.\n 하지만 거울 속에서는 숫자가 거꾸로 흐른다."' },
+          { name: '수첩 기록', text: '괴담 수첩에 [사물함 찢어진 메모]를 기록했다.\n(다시 조사하면 사물함에 숨을 수 있다)' }
+        ]);
+      } else {
+        toggleLockerHide();
+      }
+    } else if (id === 'locker_hide') {
+      toggleLockerHide();
+    } else if (id === 'bed_1') {
+      if (!state.flags.bed1Hit) {
+        state.flags.bed1Hit = true;
+        takeDamage('커튼 뒤에서 누군가 웃었다!', '보건실 함정 침대의 커튼을 열어 버렸다.<br>붉은 실이 감긴 쪽지에는 속지 말자.');
+        openDialog([
+          { name: '1번 침대', danger: true, text: '커튼을 젖히자 붉은 쪽지 한 장이 바닥에 떨어졌다…\n"들켰네?"' },
+          { who: 'cpt', name: 'Cpt', text: '으악… 아무도 없는데 목소리가 들렸어.' }
+        ]);
+      } else {
+        openDialog([{ name: '1번 침대', text: '다시는 열어 보고 싶지 않다.' }]);
+      }
+    } else if (id === 'bed_2') {
+      state.flags.readBedNote = true;
+      addMemo('bed', '🩺 병동 기록 일지', '약품 캐비닛 안에는 상자가 두 개 있다.\n붉은 실이 감긴 상자는 함정. [흰 종이] 상자를 열 것.');
+      openDialog([
+        { name: '2번 침대 베개 밑', text: '구겨진 병동 일지를 발견했다.' },
+        { name: '병동 일지', text: '"약품장 안에는 두 개의 상자가 있다.\n붉은 실이 묶인 건 절대 열지 마라. [흰 종이] 상자가 진짜다."' },
+        { name: '수첩 기록', text: '괴담 수첩에 [병동 기록 일지]를 기록했다.' }
+      ]);
+    } else if (id === 'bed_3') {
+      if (!state.flags.bed3Hit) {
+        state.flags.bed3Hit = true;
+        takeDamage('이불 밑에서 차가운 손이 스쳤다!', '보건실 아래 침대를 건드려 멘탈이 무너졌다.');
+        openDialog([
+          { name: '3번 침대', danger: true, text: '이불을 들추자 창백한 손가락 그림자가 순식간에 사라졌다!' },
+          { who: 'cpt', name: 'Cpt', text: '…심장 멎는 줄 알았네.' }
+        ]);
+      } else {
+        openDialog([{ name: '3번 침대', text: '차가운 한기만 남아 있다.' }]);
+      }
+    } else if (id === 'med_cab') {
+      if (state.charms[0]) {
+        openDialog([{ name: '약품 캐비닛', text: '이제 비어 있다.' }]);
+      } else {
+        openDialog([
+          {
+            name: '약품 캐비닛',
+            text: '안에 두 개의 상자가 놓여 있다. 어느 쪽을 열까?',
+            choices: [
+              {
+                label: '붉은 실이 묶인 상자',
+                onPick: () => {
+                  takeDamage('붉은 상자에서 검은 안개가 터졌다!', '보건실의 붉은 실 상자를 열어 멘탈이 무너졌다.<br>수칙을 떠올리자: 붉은 것은 믿지 말 것.');
+                  if (state.hp > 0) {
+                    openDialog([
+                      { name: '함정!', danger: true, text: '상자 안은 비어 있었고, 귀 옆에서 차가운 웃음소리가 울렸다!' },
+                      { who: 'selly', name: 'Selly', text: '괜찮아?! 역시 붉은 실 쪽은 가짜였어!' }
+                    ]);
+                  }
+                }
+              },
+              {
+                label: '흰 종이로 감싼 상자',
+                onPick: () => {
+                  sfx.item();
+                  state.charms[0] = true;
+                  updateHUD();
+                  checkAllCharmsEvent(() => {
+                    showToast('① 붉은 종이학 부적 획득!');
+                    openDialog([
+                      { name: '획득', text: '봉인 부적 ① [붉은 종이학]을(를) 얻었다!' },
+                      { who: 'selly', name: 'Selly', text: '나이스! 역시 병동 일지가 맞았네!' }
+                    ]);
+                  });
+                }
+              }
+            ]
+          }
+        ]);
+      }
+    } else if (id === 'sci_board') {
+      state.flags.readSciBoard = true;
+      addMemo('sci', '🧪 과학실 칠판', '붉은 분필: 11:44 (※ 함정 주의)\n흰 분필: "진짜 멈춘 시각을 거꾸로 읽어라."');
+      openDialog([
+        { name: '과학실 칠판', danger: true, text: '붉은 분필로 크게 적혀 있다:\n" 1 1 : 4 4 "' },
+        { name: '과학실 칠판', text: '그 밑에 작은 흰 분필 글씨:\n"붉은 글씨를 믿지 마라. 사물함 메모의 시각을 거꾸로 읽어라."' },
+        { name: '수첩 기록', text: '괴담 수첩에 [과학실 칠판]을 기록했다.' }
+      ]);
+    } else if (id === 'sci_box') {
+      if (state.charms[1]) {
+        openDialog([{ name: '표본 보관함', text: '이미 열려 있다.' }]);
+      } else {
+        openCodePuzzle();
+      }
+    } else if (id === 'art_box') {
+      state.flags.readArtDiary = true;
+      addMemo('art', '🎨 미술실 일지', '왼쪽 석고상: 천장을 본다.\n가운데 석고상: 창문을 본다.\n오른쪽 아래(문 쪽) 석고상: 입꼬리가 올라갔다 → 진짜!');
+      openDialog([
+        { name: '물감 상자 일지', text: '누군가 떨리는 글씨로 남겨 둔 일지가 있다.' },
+        { name: '물감 상자 일지', text: '"왼쪽은 천장을, 가운데는 창문을 본다.\n오른쪽 아래, 문 쪽을 보며 입꼬리가 올라간 녀석이 진짜 붓을 쥐고 있다."' },
+        { name: '수첩 기록', text: '괴담 수첩에 [미술실 일지]를 기록했다.' }
+      ]);
+    } else if (id === 'statue_left') {
+      if (!state.flags.statueLeftHit) {
+        state.flags.statueLeftHit = true;
+        takeDamage('석고상의 고개가 뚝, 꺾였다!', '잘못된 석고상과 눈이 마주쳐 버렸다.<br>물감 상자 일지를 다시 읽어 보자.');
+        openDialog([{ name: '왼쪽 석고상', danger: true, text: '천장을 보던 석고상이 갑자기 90도로 고개를 돌려 노려보았다!' }]);
+      } else {
+        openDialog([{ name: '왼쪽 석고상', text: '이제 움직이지 않지만 눈이 마주친 기분이 든다.' }]);
+      }
+    } else if (id === 'statue_mid') {
+      if (!state.flags.statueMidHit) {
+        state.flags.statueMidHit = true;
+        takeDamage('석고상의 눈동자가 따라왔다!', '잘못된 석고상과 눈이 마주쳐 버렸다.<br>물감 상자 일지를 다시 읽어 보자.');
+        openDialog([{ name: '가운데 석고상', danger: true, text: '까만 눈동자가 천천히 굴러 이쪽을 똑바로 바라보았다!' }]);
+      } else {
+        openDialog([{ name: '가운데 석고상', text: '차갑게 굳어 있다.' }]);
+      }
+    } else if (id === 'statue_right') {
+      if (state.charms[2]) {
+        openDialog([{ name: '문 쪽 석고상', text: '입꼬리가 희미하게 내려가 있다.' }]);
+      } else {
+        openDialog([
+          {
+            name: '문 쪽 석고상',
+            text: '입꼬리가 미묘하게 올라가 있고, 손가락 사이에 보라색 붓이 끼워져 있다. 어떻게 꺼낼까?',
+            choices: [
+              {
+                label: '눈을 감고 손을 뻗는다',
+                onPick: () => {
+                  sfx.item();
+                  state.charms[2] = true;
+                  updateHUD();
+                  checkAllCharmsEvent(() => {
+                    showToast('③ 보라색 붓 부적 획득!');
+                    openDialog([
+                      { name: '획득', text: '시선을 피한 채 무사히 봉인 부적 ③ [보라색 붓]을(를) 얻었다!' },
+                      { who: 'ras', name: 'Ras', text: '와… 진짜 숨도 못 쉬고 봤어! 대단해!' }
+                    ]);
+                  });
+                }
+              },
+              {
+                label: '얼굴을 보며 붓을 낚아챈다',
+                onPick: () => {
+                  sfx.spook();
+                  state.charms[2] = true;
+                  updateHUD();
+                  takeDamage('석고상과 눈이 마주쳤다!', '붓을 잡는 순간 석고상과 눈이 마주쳤다.');
+                  if (state.hp > 0) {
+                    checkAllCharmsEvent(() => {
+                      openDialog([
+                        { name: '경고', danger: true, text: '붓은 얻었지만… 석고상이 귓가에 낮게 웃었다!' }
+                      ]);
+                    });
+                  }
+                }
+              }
+            ]
+          }
+        ]);
+      }
+    } else if (id === 'music_sheet') {
+      state.flags.readMusicSheet = true;
+      addMemo('music', '🎼 음악실 찢어진 악보', '오선지: [ 미 → 솔 → 레 → 도 → 파 ]\n붉은 분필: "노래가 거꾸로 흘러나왔다."');
+      openDialog([
+        { name: '칠판 악보', text: '찢어진 오선지 위에 5개의 음이 적혀 있다.\n[ 미 → 솔 → 레 → 도 → 파 ]' },
+        { name: '붉은 분필 메모', danger: true, text: '"노래가 거꾸로 흘러나왔다."' },
+        { name: '수첩 기록', text: '괴담 수첩에 [음악실 찢어진 악보]를 기록했다.' }
+      ]);
+    } else if (id === 'piano') {
+      if (state.charms[3]) {
+        openDialog([{ name: '그랜드 피아노', text: '이제 아무 소리도 나지 않는다.' }]);
+      } else {
+        openPianoPuzzle();
+      }
+    } else if (id === 'exit') {
+      const count = state.charms.filter(Boolean).length;
+      if (count < 4) {
+        sfx.err();
+        openDialog([
+          { name: '1F 정문', text: `부적의 봉인이 아직 남아 있다. (${count}/4)` },
+          { who: 'cpt', name: 'Cpt', text: '아직 모자라. 괴담 단서를 좀 더 찾아보자.' }
+        ]);
+      } else {
+        triggerEnding();
+      }
+    }
+  }
+
+  function checkAllCharmsEvent(afterNormal) {
+    const count = state.charms.filter(Boolean).length;
+    if (count === 4 && !state.alertMode) {
+      state.alertMode = true;
+      sfx.bell();
+      triggerShake();
+      updateHUD();
+      showToast('⚠ 비상! 학교 전체의 불이 붉게 점멸한다!', true);
+      openDialog([
+        { name: '구교사 종소리', danger: true, text: '딩— 동— 딩— 동—\n정문의 봉인이 풀리자 복도 끝의 그림자가 1층으로 내려오기 시작했다!' },
+        { who: 'cpt', name: 'Cpt', text: '큰일 났다! 그림자 피해 1층 남쪽 정문으로 뛰어야 해!' }
+      ]);
+    } else if (afterNormal) {
+      afterNormal();
+    }
+  }
+
+  // Code Lock Puzzle (Trap: 1144, Real: 7230)
+  let codeInput = '';
+  const kp = document.getElementById('keypad');
+  ['1','2','3','4','5','6','7','8','9','←','0','확인'].forEach(label => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'key-btn';
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      ensureAudio();
+      if (label === '←') {
+        codeInput = codeInput.slice(0, -1);
+        sfx.blip();
+      } else if (label === '확인') {
+        if (codeInput === '7230') {
+          document.getElementById('code-overlay').classList.remove('open');
+          sfx.item();
+          state.charms[1] = true;
+          updateHUD();
+          checkAllCharmsEvent(() => {
+            showToast('② 푸른 열쇠 부적 획득!');
+            openDialog([
+              { name: '표본 보관함', text: '철컥! 03:27의 거울 숫자 7230으로 자물쇠가 열렸다.' },
+              { name: '획득', text: '봉인 부적 ② [푸른 열쇠]을(를) 얻었다!' },
+              { who: 'mainy', name: 'Mainy', text: '와 진짜 뒤집은 거였네! 소름 돋아…' }
+            ]);
+          });
+        } else if (codeInput === '1144') {
+          codeInput = '';
+          document.getElementById('code-overlay').classList.remove('open');
+          takeDamage('붉은 분필 1144는 함정이었다!', '과학실의 붉은 분필 암호(1144)에 속아 멘탈이 무너졌다.<br>1F 복도 사물함 메모를 뒤집어 보자.');
+          if (state.hp > 0) {
+            openDialog([
+              { name: '함정!', danger: true, text: '자물쇠에서 붉은 스파크가 튀며 비명이 울렸다!\n"11:44를 믿었구나…?"' },
+              { who: 'mainy', name: 'Mainy', text: '내가 그거 함정이라고 했잖아! 1층 사물함 메모를 거꾸로 읽어 봐!' }
+            ]);
+          }
+        } else {
+          sfx.err();
+          codeInput = '';
+          showToast('번호가 틀렸다. (수첩 메모를 확인하자)', true);
+        }
+      } else if (codeInput.length < 4) {
+        codeInput += label;
+        sfx.blip();
+      }
+      document.getElementById('code-display').textContent = codeInput.padEnd(4, '-');
+    });
+    kp.appendChild(b);
+  });
+
+  function openCodePuzzle() {
+    codeInput = '';
+    document.getElementById('code-display').textContent = '----';
+    document.getElementById('code-overlay').classList.add('open');
+  }
+  document.getElementById('code-close').addEventListener('click', () => {
+    document.getElementById('code-overlay').classList.remove('open');
+  });
+
+  // Piano Puzzle (Reversed sheet: 파 -> 도 -> 레 -> 솔 -> 미)
+  const PIANO_ANSWER = ['파', '도', '레', '솔', '미'];
+  let pianoInput = [];
+  function openPianoPuzzle() {
+    pianoInput = [];
+    document.getElementById('piano-seq').textContent = '입력: -';
+    document.getElementById('piano-warn').textContent = state.pianoFails ? `누적 오답: ${state.pianoFails}회 (2회마다 멘탈 -1)` : '';
+    document.getElementById('piano-overlay').classList.add('open');
+  }
+  document.getElementById('piano-close').addEventListener('click', () => {
+    document.getElementById('piano-overlay').classList.remove('open');
+  });
+  document.querySelectorAll('.piano-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ensureAudio();
+      const note = btn.dataset.note;
+      sfx.note(note);
+      pianoInput.push(note);
+      document.getElementById('piano-seq').textContent = '입력: ' + pianoInput.join(' → ');
+      const idx = pianoInput.length - 1;
+      if (pianoInput[idx] !== PIANO_ANSWER[idx]) {
+        state.pianoFails++;
+        setTimeout(() => {
+          sfx.err();
+          pianoInput = [];
+          document.getElementById('piano-seq').textContent = '불협화음! 처음부터 다시';
+          document.getElementById('piano-warn').textContent = `누적 오답: ${state.pianoFails}회 (2회마다 멘탈 -1)`;
+          if (state.pianoFails % 2 === 0) {
+            document.getElementById('piano-overlay').classList.remove('open');
+            takeDamage('피아노 덮개가 쾅 닫혔다!', '거꾸로 우는 피아노의 저주에 멘탈이 무너졌다.<br>칠판 악보를 [뒤에서부터] 눌러 보자.');
+          }
+        }, 180);
+      } else if (pianoInput.length === PIANO_ANSWER.length) {
+        setTimeout(() => {
+          document.getElementById('piano-overlay').classList.remove('open');
+          sfx.item();
+          state.charms[3] = true;
+          updateHUD();
+          checkAllCharmsEvent(() => {
+            showToast('④ 황금 악보 부적 획득!');
+            openDialog([
+              { name: '그랜드 피아노', text: '거꾸로 연주가 끝나자 건반 덮개 아래에서 악보가 솟아올랐다!' },
+              { name: '획득', text: '봉인 부적 ④ [황금 악보]을(를) 얻었다!' }
+            ]);
+          });
+        }, 220);
+      }
+    });
+  });
+
+  // Memo modal
+  document.getElementById('memo-btn').addEventListener('click', () => {
+    ensureAudio();
+    sfx.blip();
+    document.getElementById('memo-btn').classList.remove('has-new');
+    renderMemos();
+    document.getElementById('memo-overlay').classList.add('open');
+  });
+  document.getElementById('memo-close').addEventListener('click', () => {
+    document.getElementById('memo-overlay').classList.remove('open');
+  });
+
+  // Ending & Reset
+  function triggerEnding() {
+    sfx.win();
+    const isTrue = state.hp === 3;
+    try {
+      const prev = localStorage.getItem('cr_school_ghost_best');
+      if (isTrue || !prev) localStorage.setItem('cr_school_ghost_best', isTrue ? 'true' : 'normal');
+    } catch {}
+    document.getElementById('ending-title').textContent = isTrue
+      ? '✨ 진엔딩: 완벽한 야간 탈출!'
+      : '🌅 노멀 엔딩: 새벽의 구교사';
+    document.getElementById('ending-badge').textContent = isTrue
+      ? '무피해 클리어 (남은 멘탈 ♥♥♥)'
+      : `탈출 성공 (남은 멘탈 ${'♥'.repeat(state.hp)})`;
+    document.getElementById('ending-desc').textContent = isTrue
+      ? '함정에 한 번도 속지 않고 붉은 그림자까지 완벽하게 따돌렸다! 정문이 열리자 몬도가 "오, 진짜 한 번도 안 걸렸네. 가자."라며 피식 웃었다.'
+      : '거친 숨을 몰아쉬며 정문을 열고 뛰어 나왔다. 조금씩 놀라긴 했지만 5명 모두 무사히 구교사 괴담에서 빠져나왔다!';
+    document.getElementById('ending-overlay').classList.add('open');
+    loadBest();
+  }
+
+  function resetGame() {
+    state.room = 'hall1';
+    state.px = 5;
+    state.py = 5;
+    state.dir = 'down';
+    state.stepFrame = 0;
+    state.hp = 3;
+    state.invuln = 0;
+    state.hidden = false;
+    state.alertMode = false;
+    state.charms = [false, false, false, false];
+    state.memos = [];
+    state.pianoFails = 0;
+    state.flags = {
+      readBoard: false, readLockerMemo: false, readBedNote: false, readSciBoard: false,
+      readArtDiary: false, readMusicSheet: false, bed1Hit: false, bed3Hit: false,
+      statueLeftHit: false, statueMidHit: false, metMondo: false, metSelly: false,
+      metRas: false, metMainy: false
+    };
+    state.heldDirs = [];
+    ROOMS.hall1.ghost = null;
+    ROOMS.hall2.ghost = { x: 2, y: 2, minX: 1, maxX: 9, dir: 1, timer: 0, baseSpeed: 0.42, chasing: false };
+    document.getElementById('locker-view').classList.remove('open');
+    document.getElementById('memo-btn').classList.remove('has-new');
+    renderMemos();
+    updateHUD();
+    document.getElementById('gameover-overlay').classList.remove('open');
+    document.getElementById('ending-overlay').classList.remove('open');
+    document.getElementById('title-screen').classList.remove('open');
+    state.started = true;
+    openDialog([
+      { who: 'cpt', name: 'Cpt', text: '어… 학교 불이 다 꺼지고 정문이 잠겼잖아.' },
+      { who: 'cpt', name: 'Cpt', text: '게시판부터 읽어 보자. 붉은 글씨는 조심하고, 애들한테 단서 물어봐야겠다.' }
+    ]);
+  }
+
+  document.getElementById('start-btn').addEventListener('click', () => { ensureAudio(); resetGame(); });
+  document.getElementById('retry-btn').addEventListener('click', () => { ensureAudio(); resetGame(); });
+  document.getElementById('ending-retry').addEventListener('click', () => { ensureAudio(); resetGame(); });
+  document.getElementById('sound-btn').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+  });
+
+  // Controls binding
+  function addDir(d) {
+    if (!state.heldDirs.includes(d)) state.heldDirs.push(d);
+  }
+  function remDir(d) {
+    state.heldDirs = state.heldDirs.filter(x => x !== d);
+  }
+  document.querySelectorAll('.pad-btn[data-dir]').forEach(btn => {
+    const d = btn.dataset.dir;
+    const down = (e) => {
+      e.preventDefault();
+      ensureAudio();
+      btn.classList.add('active');
+      addDir(d);
+      if (state.moveCooldown <= 0) {
+        tryMove(d);
+        state.moveCooldown = 0.15;
+      }
+    };
+    const up = (e) => {
+      e.preventDefault();
+      btn.classList.remove('active');
+      remDir(d);
+    };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+  });
+  document.getElementById('act-btn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    interact();
+  });
+
+  const KEY_DIR = {
+    ArrowUp: 'up', KeyW: 'up',
+    ArrowDown: 'down', KeyS: 'down',
+    ArrowLeft: 'left', KeyA: 'left',
+    ArrowRight: 'right', KeyD: 'right'
+  };
+  window.addEventListener('keydown', (e) => {
+    if (KEY_DIR[e.code]) {
+      e.preventDefault();
+      ensureAudio();
+      const d = KEY_DIR[e.code];
+      addDir(d);
+      if (!e.repeat && state.moveCooldown <= 0) {
+        tryMove(d);
+        state.moveCooldown = 0.15;
+      }
+    } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
+      e.preventDefault();
+      interact();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (KEY_DIR[e.code]) remDir(KEY_DIR[e.code]);
+  });
+
+  // Ghost Chase AI
+  function updateGhost(room, dt) {
+    const g = room.ghost;
+    if (!g) return;
+
+    const charmsCount = state.charms.filter(Boolean).length;
+    const dist = Math.hypot(state.px - g.x, state.py - g.y);
+    const shouldChase = !state.hidden && (state.alertMode || dist <= 3.6);
+
+    if (shouldChase && !g.chasing) {
+      g.chasing = true;
+      sfx.alert();
+      showToast('그림자가 이쪽을 봤다! 사물함에 숨어!', true);
+    } else if (!shouldChase && g.chasing) {
+      g.chasing = false;
+    }
+
+    // Dynamic speed scales with charms and chase state
+    let interval = g.baseSpeed - charmsCount * 0.035;
+    if (g.chasing) interval *= 0.72;
+    interval = Math.max(0.20, interval);
+
+    // Heartbeat when chasing
+    if (g.chasing) {
+      state.beatTimer -= dt;
+      if (state.beatTimer <= 0) {
+        sfx.beat();
+        state.beatTimer = Math.max(0.38, dist * 0.14);
+      }
+    }
+
+    g.timer += dt;
+    if (g.timer >= interval) {
+      g.timer = 0;
+      if (g.chasing) {
+        // Move 1 step greedily toward player avoiding walls
+        const dx = state.px - g.x;
+        const dy = state.py - g.y;
+        const candidates = Math.abs(dx) >= Math.abs(dy)
+          ? [[Math.sign(dx), 0], [0, Math.sign(dy)], [0, -Math.sign(dy)]]
+          : [[0, Math.sign(dy)], [Math.sign(dx), 0], [-Math.sign(dx), 0]];
+        for (const [mx, my] of candidates) {
+          if (mx === 0 && my === 0) continue;
+          const nx = g.x + mx, ny = g.y + my;
+          if (nx >= 1 && nx <= 9 && ny >= 1 && ny <= 7 && !isBlocked(state.room, nx, ny)) {
+            g.x = nx;
+            g.y = ny;
+            break;
+          }
+        }
+      } else {
+        // Patrol
+        g.x += g.dir;
+        if (g.x >= g.maxX || g.x <= g.minX) g.dir *= -1;
+      }
+    }
+
+    // Collision check
+    if (!state.hidden && state.invuln <= 0 && g.x === state.px && g.y === state.py) {
+      takeDamage('그림자에게 붙잡혔다!', '구교사 복도의 그림자에게 멘탈이 모두 붕괴됐다.<br>눈이 번쩍이면 사물함 안으로 숨어 보자!');
+      if (state.hp > 0) {
+        const pushY = state.py <= 4 ? Math.min(7, state.py + 2) : Math.max(1, state.py - 2);
+        if (!isBlocked(state.room, state.px, pushY)) state.py = pushY;
+      }
+    }
+  }
+
+  // Drawing helpers
+  function drawTile(ch, x, y, room, time) {
+    const px = x * TILE, py = y * TILE;
+    if (ch === '#') {
+      ctx.fillStyle = room.wallColor;
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = room.wallTop;
+      ctx.fillRect(px, py, TILE, 10);
+      ctx.fillStyle = '#0f101c';
+      ctx.fillRect(px, py + 28, TILE, 4);
+      return;
+    }
+    if (ch === 'W') {
+      ctx.fillStyle = room.wallColor;
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = room.wallTop;
+      ctx.fillRect(px, py, TILE, 6);
+      ctx.fillStyle = state.alertMode ? '#4a1728' : '#1b2b52';
+      ctx.fillRect(px + 4, py + 6, 24, 18);
+      ctx.fillStyle = state.alertMode ? '#c83e60' : '#4e6db5';
+      ctx.fillRect(px + 6, py + 8, 9, 14);
+      ctx.fillRect(px + 17, py + 8, 9, 14);
+      ctx.fillStyle = state.alertMode ? '#ff8ea1' : '#89a8ec';
+      ctx.globalAlpha = 0.25 + Math.sin(time * 2.2 + x) * 0.08;
+      ctx.fillRect(px + 6, py + 8, 5, 14);
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    const checker = (x + y) % 2 === 0;
+    ctx.fillStyle = checker ? room.floorColor : room.floorAlt;
+    ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.fillRect(px, py + TILE - 1, TILE, 1);
+
+    if (ch === 'C') {
+      ctx.fillStyle = state.alertMode ? '#5b1426' : '#4f2035';
+      ctx.fillRect(px + 1, py, TILE - 2, TILE);
+      ctx.fillStyle = state.alertMode ? '#82203a' : '#6d2d49';
+      ctx.fillRect(px + 4, py + 2, TILE - 8, TILE - 4);
+    } else if (ch === 'D') {
+      ctx.fillStyle = '#5c3c2a';
+      ctx.fillRect(px + 4, py + 2, TILE - 8, TILE - 2);
+      ctx.fillStyle = '#d9b55c';
+      ctx.fillRect(px + 20, py + 16, 4, 4);
+    } else if (ch === 'S') {
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#504b63' : '#3a354a';
+        ctx.fillRect(px + 2, py + i * 8, TILE - 4, 7);
+      }
+      ctx.fillStyle = '#f5d25c';
+      ctx.fillRect(px + 13, py + 10, 6, 3);
+    } else if (ch === 'E') {
+      const unlocked = state.charms.filter(Boolean).length === 4;
+      ctx.fillStyle = unlocked ? '#4e8a6b' : '#3e1e2b';
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = unlocked ? '#b5f5cc' : '#c84b68';
+      ctx.fillRect(px + 4, py + 6, TILE - 8, TILE - 10);
+      ctx.fillStyle = '#0d0b14';
+      ctx.fillRect(px + 14, py + 14, 4, 8);
+    } else if (ch === 'L') {
+      ctx.fillStyle = '#4c5770';
+      ctx.fillRect(px + 4, py + 2, 24, 28);
+      ctx.fillStyle = '#2d3548';
+      ctx.fillRect(px + 8, py + 6, 16, 4);
+      ctx.fillRect(px + 8, py + 12, 16, 4);
+      ctx.fillStyle = '#141926';
+      ctx.fillRect(px + 22, py + 18, 3, 5);
+    } else if (ch === 'B') {
+      ctx.fillStyle = room.wallColor;
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#1e4234';
+      ctx.fillRect(px + 2, py + 5, 28, 20);
+      ctx.fillStyle = '#a37b4b';
+      ctx.fillRect(px + 2, py + 25, 28, 3);
+      ctx.fillStyle = state.room === 'science' ? '#ff6b81' : 'rgba(255,255,255,0.6)';
+      ctx.fillRect(px + 6, py + 10, 12, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillRect(px + 6, py + 15, 18, 2);
+    } else if (ch === 'T') {
+      ctx.fillStyle = '#6a4834';
+      ctx.fillRect(px + 2, py + 8, 28, 18);
+      ctx.fillStyle = '#8b6248';
+      ctx.fillRect(px + 4, py + 10, 24, 10);
+      ctx.fillStyle = '#3f281b';
+      ctx.fillRect(px + 4, py + 26, 4, 5);
+      ctx.fillRect(px + 24, py + 26, 4, 5);
+    } else if (ch === 'U') {
+      ctx.fillStyle = '#c8d0e0';
+      ctx.fillRect(px + 4, py + 2, 24, 28);
+      ctx.fillStyle = '#5c7fa8';
+      ctx.fillRect(px + 4, py + 14, 24, 16);
+      ctx.fillStyle = '#f2f5ff';
+      ctx.fillRect(px + 6, py + 4, 20, 7);
+    } else if (ch === 'K') {
+      ctx.fillStyle = '#59423a';
+      ctx.fillRect(px + 4, py + 2, 24, 28);
+      ctx.fillStyle = '#a5d4ea';
+      ctx.fillRect(px + 7, py + 6, 8, 10);
+      ctx.fillRect(px + 17, py + 6, 8, 10);
+      ctx.fillStyle = '#f5d25c';
+      ctx.fillRect(px + 14, py + 20, 4, 4);
+    } else if (ch === 'F') {
+      ctx.fillStyle = '#7c4732';
+      ctx.fillRect(px + 10, py + 18, 12, 11);
+      ctx.fillStyle = '#3c8056';
+      ctx.fillRect(px + 7, py + 6, 18, 13);
+      ctx.fillStyle = '#56a874';
+      ctx.fillRect(px + 10, py + 4, 12, 9);
+    } else if (ch === 'I') {
+      ctx.fillStyle = '#8b6248';
+      ctx.fillRect(px + 14, py + 14, 4, 16);
+      ctx.fillStyle = '#e5eaf5';
+      ctx.fillRect(px + 8, py + 4, 16, 14);
+      ctx.fillStyle = '#8ea1c8';
+      ctx.fillRect(px + 11, py + 7, 10, 8);
+    } else if (ch === 'P') {
+      ctx.fillStyle = '#181822';
+      ctx.fillRect(px, py + 2, TILE, 26);
+      ctx.fillStyle = '#f2f3fa';
+      ctx.fillRect(px + 2, py + 22, TILE - 4, 6);
+      ctx.fillStyle = '#12121a';
+      ctx.fillRect(px + 6, py + 22, 3, 4);
+      ctx.fillRect(px + 14, py + 22, 3, 4);
+      ctx.fillRect(px + 22, py + 22, 3, 4);
+    }
+  }
+
+  function drawSprite(spriteKey, gx, gy, frame = 0, bob = 0, alpha = 1) {
+    const img = sprites[spriteKey];
+    if (!img || !img.complete || !img.naturalWidth) return;
+    const fw = 16, fh = 18;
+    const drawW = 28, drawH = 32;
+    const sx = (frame % 3) * fw;
+    const dx = gx * TILE + (TILE - drawW) / 2;
+    const dy = gy * TILE + TILE - drawH - 2 + bob;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(gx * TILE + TILE / 2, gy * TILE + TILE - 4, 9, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, sx, 0, fw, fh, Math.round(dx), Math.round(dy), drawW, drawH);
+    ctx.restore();
+  }
+
+  // Main Loop
+  let lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    const time = ts / 1000;
+    const room = ROOMS[state.room];
+
+    if (state.started && !isModalOpen() && !state.transitioning) {
+      if (state.moveCooldown > 0) state.moveCooldown -= dt;
+      if (!state.hidden && state.heldDirs.length && state.moveCooldown <= 0) {
+        tryMove(state.heldDirs[state.heldDirs.length - 1]);
+        state.moveCooldown = 0.15;
+      }
+      if (state.invuln > 0) state.invuln -= dt;
+
+      // Occasional eerie power flicker
+      const charmsCount = state.charms.filter(Boolean).length;
+      state.flickerTimer += dt;
+      const flickerFreq = state.alertMode ? 2.2 : (charmsCount >= 2 ? 4.8 : 8.5);
+      if (state.flickerTimer > flickerFreq && Math.random() < 0.08) {
+        state.flickerTimer = 0;
+        state.flickerLeft = 0.18 + Math.random() * 0.14;
+      }
+      const bo = document.getElementById('blackout');
+      if (state.flickerLeft > 0) {
+        state.flickerLeft -= dt;
+        bo.style.opacity = Math.sin(time * 75) > 0 ? '0.62' : '0.1';
+      } else {
+        bo.style.opacity = '0';
+      }
+
+      if (room.ghost) updateGhost(room, dt);
+    }
+
+    // Render room
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        drawTile(room.map[y][x], x, y, room, time);
+      }
+    }
+
+    // Sparkles
+    room.objs.forEach(o => {
+      const show = typeof o.sparkle === 'function' ? o.sparkle() : o.sparkle;
+      if (show) {
+        const pulse = Math.sin(time * 5 + o.x) > 0;
+        const cx = o.x * TILE + TILE / 2;
+        const cy = o.y * TILE + TILE / 2;
+        ctx.fillStyle = pulse ? '#fff4a3' : '#f5c242';
+        ctx.fillRect(cx - 2, cy - 6, 4, 12);
+        ctx.fillRect(cx - 6, cy - 2, 12, 4);
+      }
+    });
+
+    // NPCs
+    room.npcs.forEach(n => {
+      drawSprite(n.sprite, n.x, n.y, 0, Math.sin(time * 3 + n.x) > 0.3 ? -1 : 0);
+      ctx.font = '8px Galmuri11, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(n.x * TILE + 2, n.y * TILE - 10, 28, 9);
+      ctx.fillStyle = '#f5d25c';
+      ctx.fillText(n.name, n.x * TILE + 16, n.y * TILE - 3);
+    });
+
+    // Ghost
+    if (room.ghost) {
+      drawSprite('ghost', room.ghost.x, room.ghost.y, Math.floor(time * 5) % 3, Math.sin(time * 6) * 2, 0.9);
+      if (room.ghost.chasing) {
+        // Red '!' alert above chasing ghost
+        const gx = room.ghost.x * TILE + TILE / 2;
+        const gy = room.ghost.y * TILE - 10;
+        ctx.fillStyle = '#ff2e55';
+        ctx.fillRect(gx - 5, gy - 6, 10, 11);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px Galmuri11, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', gx, gy + 3);
+      }
+    }
+
+    // Player (hide visual when in locker)
+    if (!state.hidden) {
+      const pAlpha = state.invuln > 0 && Math.floor(time * 12) % 2 === 0 ? 0.42 : 1;
+      drawSprite('cpt', state.px, state.py, state.heldDirs.length ? state.stepFrame : 0, 0, pAlpha);
+    }
+
+    // Floating dust
+    dust.forEach(p => {
+      p.y += p.vy;
+      if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+      ctx.fillStyle = state.alertMode
+        ? `rgba(255, 110, 130, ${p.a})`
+        : `rgba(215, 226, 255, ${p.a})`;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    });
+
+    // Dynamic Flashlight Vignette (gets slightly tighter as charms are collected!)
+    const lx = state.px * TILE + TILE / 2;
+    const ly = state.py * TILE + TILE / 2;
+    const charmsCount = state.charms.filter(Boolean).length;
+    const radius = Math.max(66, room.light - charmsCount * 6 + Math.sin(time * 3.3) * 4);
+    const grad = ctx.createRadialGradient(lx, ly, 18, lx, ly, radius);
+    if (state.alertMode) {
+      grad.addColorStop(0, 'rgba(255, 80, 100, 0.08)');
+      grad.addColorStop(0.55, 'rgba(40, 6, 16, 0.45)');
+      grad.addColorStop(1, 'rgba(12, 2, 6, 0.88)');
+    } else {
+      grad.addColorStop(0, 'rgba(255, 244, 210, 0.04)');
+      grad.addColorStop(0.55, 'rgba(10, 9, 22, 0.44)');
+      grad.addColorStop(1, 'rgba(4, 3, 10, 0.86)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    requestAnimationFrame(loop);
+  }
+
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
